@@ -202,10 +202,11 @@ together.
 
 **Parent labels have no GUID inside a file — only sublabels do.** A document
 carries its sublabel's GUID (the row with a `ParentId`). To block a whole
-parent group ("everything under *Confidential*"), either list each sublabel's
-GUID, or match on the composed display name, which Office writes as
-`"Parent - Sublabel"` (include the ` - ` separator in the prefix so a sibling
-label like *Confidentiality Waiver* doesn't also match):
+parent group ("everything under *Confidential*"), list each sublabel's GUID. To
+also catch sublabels added later, where the file carries the label's name, add a
+match on the composed display name, which Office writes as `"Parent - Sublabel"`
+(include the ` - ` separator in the prefix so a sibling label like
+*Confidentiality Waiver* doesn't also match):
 
 ```json
 { "type": "mip_label_name", "startsWith": "Confidential - " }
@@ -216,6 +217,15 @@ label's display name character-for-character — case-sensitive, whitespace
 included — as the labeling client wrote it, in that user's locale. `equals`,
 `startsWith`, and `endsWith` are available. Prefer GUIDs; use names only for the
 parent-group case above, and tell the admin a rename breaks the match.
+
+A rule that compares names also can't match a label stored only in
+`docMetadata/LabelInfo.xml`, which holds the label's GUID but not its name.
+Office can store labels there rather than in the document's custom properties
+once the tenant turns on co-authoring for files with sensitivity labels. A `deny`
+by name alone then lets the file through, and an `allow` by name alone doesn't
+admit it. Pair every name rule with the label's `mip_label_guid` in the same
+resource (for a parent group, each sublabel's GUID); the build script warns on a
+statement that has a name rule and no GUID rule.
 
 **A label the add-in can't read fails closed.** When any statement targets
 `uploaded_file`, an attachment whose label is unreadable — a Purview-*encrypted*
@@ -268,7 +278,8 @@ resource / identifiers) before generating anything. Then pass it to
 [manifest](manifest.md#access_policies) as the `access_policies` key. The build
 script rejects a value that isn't valid JSON and warns on each statement that
 doesn't fit the grammar above (bad `effect`, unknown resource / identifier type,
-missing or duplicate operator, a `file_path` on `uploaded_file`). Fix every
+missing or duplicate operator, a `file_path` on `uploaded_file`), or that has a
+name rule and no GUID rule beside it. Fix every
 warning now: the add-in reports unknown action slugs and an unparseable value, but a statement that fails the
 grammar is dropped silently — this build-time check is the only catch, and the
 admin would otherwise ship a rule that quietly never applies.

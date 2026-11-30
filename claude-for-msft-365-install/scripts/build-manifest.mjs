@@ -203,6 +203,13 @@ function validateStatement(st, at) {
       if (r.type === "uploaded_file" && r.identifiers.some((id) => id?.type === "file_path")) {
         problems.push(`${at}.resource: file_path never matches an uploaded_file (uploads have no path) — use open_file`);
       }
+      // `exists: false` asks for a missing name or GUID, so it neither needs a pair nor serves as one.
+      const matchesOn = (type) => r.identifiers.some((id) => id?.type === type && id.exists !== false);
+      if (matchesOn("mip_label_name") && !matchesOn("mip_label_guid")) {
+        problems.push(
+          `${at}.resource: mip_label_name alone never matches a label stored only in docMetadata/LabelInfo.xml (it has no name) — add a mip_label_guid identifier`,
+        );
+      }
     }
   }
   return problems;
