@@ -45,6 +45,8 @@ def normalize_number(value_str: str, unit: str) -> float:
     # Apply unit multipliers
     multipliers = {
         'T': 1e12,
+        'tn': 1e12,
+        'trillion': 1e12,
         'B': 1e9,
         'bn': 1e9,
         'billion': 1e9,
@@ -58,7 +60,7 @@ def normalize_number(value_str: str, unit: str) -> float:
     }
 
     for unit_key in sorted(multipliers.keys(), key=len, reverse=True):
-        if unit_key.lower() in unit.lower():
+        if re.search(rf'(?<![a-z]){re.escape(unit_key.lower())}(?![a-z])', unit.lower()):
             return base_value * multipliers[unit_key]
 
     return base_value
