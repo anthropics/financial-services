@@ -45,6 +45,8 @@ def normalize_number(value_str: str, unit: str) -> float:
     # Apply unit multipliers
     multipliers = {
         'T': 1e12,
+        'tn': 1e12,
+        'trillion': 1e12,
         'B': 1e9,
         'bn': 1e9,
         'billion': 1e9,

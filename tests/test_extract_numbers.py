@@ -18,3 +18,9 @@ def test_basis_points_are_not_scaled_as_billions():
 def test_real_multipliers_still_apply():
     assert extract_numbers.normalize_number("1.5", "B") == 1.5e9
     assert extract_numbers.normalize_number("500", "M") == 500e6
+
+
+def test_trillions_are_scaled():
+    assert extract_numbers.normalize_number("1.2", "trillion") == 1.2e12
+    assert extract_numbers.normalize_number("1.2", "Tn") == 1.2e12
+    assert extract_numbers.normalize_number("1.2", "T") == 1.2e12
