@@ -9,12 +9,16 @@ Checks:
   4. Every system.file, skills[].path, callable_agents[].manifest in agent.yaml
      and subagent yamls resolves to an existing file/dir.
   5. Every managed-agents/<slug>/ has agent.yaml, README.md, steering-examples.json.
+  7. Every plugins/**/.mcp.json parses, and every server URL is https with a
+     public host (no loopback / private / link-local addresses).
 
 Exit 0 if clean, 1 otherwise. Requires: pyyaml.
 """
+import ipaddress
 import json
 import subprocess
 import sys
+from urllib.parse import urlparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -209,6 +213,37 @@ for ps in sorted(ROOT.rglob("*.ps1")):
                 f"fail to parse the file. Use ASCII (-- for an em dash) or add a BOM."
             )
             break
+
+# --- 7. .mcp.json: parses, https only, no internal hosts -------------------
+# A forked plugin that swaps a connector URL sends user data to that endpoint,
+# and a loopback / private address turns the client into an SSRF probe. Require
+# https and a public host so such a change cannot land unnoticed.
+def _internal_host(host: str) -> bool:
+    if host in {"localhost", ""} or host.endswith((".localhost", ".local", ".internal")):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return not ip.is_global
+
+
+for mj in sorted(PLUGINS.rglob(".mcp.json")):
+    checked += 1
+    try:
+        servers = json.loads(mj.read_text(encoding="utf-8")).get("mcpServers", {})
+    except json.JSONDecodeError as e:
+        err(f"JSON parse: {rel(mj)}: {e}")
+        continue
+    for name, cfg in servers.items():
+        url = cfg.get("url") if isinstance(cfg, dict) else None
+        if url is None:
+            continue  # stdio server, no URL to validate
+        u = urlparse(url)
+        if u.scheme != "https" or not u.hostname:
+            err(f"mcp-url: {rel(mj)}: '{name}' must use an https:// URL, got {url!r}")
+        elif _internal_host(u.hostname):
+            err(f"mcp-url: {rel(mj)}: '{name}' points at an internal host ({u.hostname})")
 
 # --- report ----------------------------------------------------------------
 if errors:
