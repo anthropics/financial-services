@@ -79,6 +79,31 @@ The summary describes outputs. It proposes no decision, allocation or action.
 
 No tool returns history, changes over time or a stress interpretation, so this skill offers none. `stress_classification` is reported as returned, without comment.
 
+## Handling non-published indicators
+
+`get_risk_score` returns a `score_status` field. When the status is not
+`PUBLISHED`, there is no score or band to report. Handle each status as follows:
+
+- **PUBLISHED**: Present the score and risk band normally.
+- **WITHHELD**: Say the provider's Risk Indicator is currently withheld.
+  Quote `score_status_message` as returned. Do not speculate on the
+  reason or on when an indicator may be published.
+- **RETIRED**: Say the provider's assessment is retired and there is no
+  current Risk Indicator. Quote `score_status_message` as returned. Do not
+  present any earlier score as current.
+- **AWAITING_CERTIFICATION**: Say this provider is in ACI's assessment pipeline
+  but has not yet received a certified Risk Indicator.
+- **NOT_ASSESSED**: Say this provider has not been assessed by ACI.
+
+Rules:
+- Never infer or state why an indicator was withheld or retired beyond what
+  `score_status_message` says.
+- Never present a withheld or retired provider's historical score as a current
+  indicator.
+- When a user asks about a provider and the status is not PUBLISHED, state
+  the status clearly and offer to list the other providers in the same
+  module.
+
 ## Rules
 
 - Report only the fields in `data`. The `scope_note` says ACI returned no reasons, drivers or explanations; supply none of your own.
