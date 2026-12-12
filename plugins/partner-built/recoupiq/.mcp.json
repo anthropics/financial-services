@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "recoupiq": {
+      "type": "http",
+      "url": "https://recoup-iq.tech/mcp/free"
+    }
+  }
+}
