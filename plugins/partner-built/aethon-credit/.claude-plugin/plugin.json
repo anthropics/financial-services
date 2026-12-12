@@ -1,0 +1,8 @@
+{
+  "name": "aethon-credit",
+  "version": "1.0.0",
+  "description": "Structural risk analytics for digital asset yield providers, ETPs, lending platforms, and stablecoin issuers using ACI Risk Indicators.",
+  "author": {
+    "name": "Aethon Credit Intelligence"
+  }
+}
