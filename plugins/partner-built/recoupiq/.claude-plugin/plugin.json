@@ -1,0 +1,10 @@
+{
+  "name": "recoupiq",
+  "version": "1.0.0",
+  "description": "Check UK companies and UK listed-issuer subsidiaries using dated statutory records from Companies House and The Gazette (status, insolvency notices, secured charges, filings, director bans, payment days, and parent LEI links).",
+  "privacyPolicyUrl": "https://recoup-iq.tech/privacy",
+  "author": {
+    "name": "RecoupIQ Ltd",
+    "url": "https://recoup-iq.tech"
+  }
+}

@@ -113,6 +113,12 @@
       "description": "S&P Global - Financial data and analytics skills including company tearsheets, earnings previews, and transaction summaries"
     },
     {
+      "name": "recoupiq",
+      "displayName": "TrustCheck by RecoupIQ",
+      "source": "./plugins/partner-built/recoupiq",
+      "description": "Dated UK statutory company facts and diligence checks from Companies House and The Gazette: live status, overdue filings, insolvency notices, secured charges, director disqualifications, and listed-issuer parent LEI links."
+    },
+    {
       "name": "claude-for-msft-365-install",
       "displayName": "Claude for Microsoft 365 Install",
       "source": "./claude-for-msft-365-install",
