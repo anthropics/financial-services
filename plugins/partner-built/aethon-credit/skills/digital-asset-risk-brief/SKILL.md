@@ -123,7 +123,8 @@ Risk Band: [LOW / MEDIUM / ELEVATED / HIGH]
 Risk Indicator: [score]/100
 Top criteria by weighted contribution: [2-3 criteria with highest
 weighted_contribution values, as returned by get_provider_detail]
-Snapshot date: [snapshot date from snapshot_id]
+Snapshot ID: [snapshot_id, as returned by resolve_exposures]
+Last certified: [last_certified, as returned by get_provider_detail]
 
 [repeat for each resolved position]
 
