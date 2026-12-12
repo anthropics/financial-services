@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aethon-credit": {
+      "type": "http",
+      "url": "https://mcp.aethoncredit.com/mcp"
+    }
+  }
+}
