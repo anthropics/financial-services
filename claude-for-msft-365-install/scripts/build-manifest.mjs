@@ -234,6 +234,24 @@ function validateIdentifier(id, at) {
   return problems;
 }
 
+const REDACTED = "<redacted>";
+
+function isSensitiveKey(key) {
+  return SENSITIVE_KEYS.has(key) || Boolean(KEYS[key]?.secret);
+}
+
+function valueForLog(key, value) {
+  return isSensitiveKey(key) ? REDACTED : value;
+}
+
+function paramsForLog(params) {
+  const safe = new URLSearchParams();
+  for (const [key, value] of params) {
+    safe.set(key, valueForLog(key, value));
+  }
+  return safe.toString();
+}
+
 const NEEDS_ENTRA = ["aws_role_arn", "graph_client_id", "entra_scope", "gateway_auth_source"];
 
 async function main() {
@@ -256,9 +274,9 @@ async function main() {
     const spec = KEYS[k];
     if (!spec) throw new Error(`unknown key: ${k}\n  valid: ${Object.keys(KEYS).join(", ")}`);
     if (!v) throw new Error(`empty value for ${k}`);
-    if (!spec.pattern.test(v)) console.warn(`warn: ${k}=${v} — expected ${spec.hint}`);
+    if (!spec.pattern.test(v)) console.warn(`warn: ${k}=${valueForLog(k, v)} — expected ${spec.hint}`);
     for (const msg of spec.validate?.(v) ?? []) console.warn(`warn: ${k} ${msg}`);
-    if (spec.secret) {
+    if (isSensitiveKey(k)) {
       console.warn(
         `note: ${k} in the manifest applies to every user. If it varies per user, set it via update-user-attrs instead.`,
       );
@@ -303,7 +321,7 @@ async function main() {
   }
 
   writeFileSync(out, xml);
-  console.log(`Wrote ${out} (${host}, params: ${params})`);
+  console.log(`Wrote ${out} (${host}, params: ${paramsForLog(params)})`);
 }
 
 main().catch((err) => {
