@@ -78,6 +78,9 @@ for yml in sorted(MANAGED.rglob("*.yaml")):
 json_globs = [
     ".claude-plugin/marketplace.json",
     "plugins/**/.claude-plugin/plugin.json",
+    # Top-level plugins outside plugins/ (e.g. claude-for-msft-365-install/,
+    # registered in marketplace.json) have a plugin.json too.
+    "*/.claude-plugin/plugin.json",
     "managed-agent-cookbooks/*/steering-examples.json",
 ]
 for pat in json_globs:
@@ -192,7 +195,9 @@ for d in sorted(MANAGED.iterdir()):
 # which terminates a string mid-file and makes the whole script fail to PARSE.
 # It is invisible on macOS and total on Windows, so gate it here.
 ASCII_ONLY_SUFFIXES = {".ps1", ".psm1", ".psd1"}
-for ps in sorted(ROOT.rglob("*.ps1")):
+for ps in sorted(
+    p for p in ROOT.rglob("*") if p.is_file() and p.suffix.lower() in ASCII_ONLY_SUFFIXES
+):
     if any(part in {".git", "node_modules"} for part in ps.parts):
         continue
     checked += 1
@@ -204,7 +209,7 @@ for ps in sorted(ROOT.rglob("*.ps1")):
         if bad:
             chars = ", ".join(f"0x{b:02x}" for b in bad[:5])
             err(
-                f"non-ascii: {rel(ps)}:{lineno}: byte(s) {chars} in a .ps1 with no "
+                f"non-ascii: {rel(ps)}:{lineno}: byte(s) {chars} in a {ps.suffix} with no "
                 f"UTF-8 BOM -- Windows PowerShell 5.1 will mis-decode this and may "
                 f"fail to parse the file. Use ASCII (-- for an em dash) or add a BOM."
             )
