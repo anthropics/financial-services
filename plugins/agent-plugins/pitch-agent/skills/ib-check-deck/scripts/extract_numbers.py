@@ -42,26 +42,28 @@ def normalize_number(value_str: str, unit: str) -> float:
     except ValueError:
         return 0.0
 
-    # Apply unit multipliers
+    # Apply unit multipliers. Match the unit exactly: a substring test would
+    # read the "b" in "bps" as billions.
     multipliers = {
-        'T': 1e12,
-        'B': 1e9,
-        'bn': 1e9,
-        'billion': 1e9,
-        'M': 1e6,
-        'mm': 1e6,
-        'mn': 1e6,
-        'million': 1e6,
-        'K': 1e3,
-        'k': 1e3,
-        'thousand': 1e3,
+        't': 1e12, 'tn': 1e12, 'trillion': 1e12,
+        'b': 1e9, 'bn': 1e9, 'billion': 1e9,
+        'm': 1e6, 'mm': 1e6, 'mn': 1e6, 'million': 1e6,
+        'k': 1e3, 'thousand': 1e3,
     }
+    # Currency amounts carry a "USD_" prefix (see extract_numbers).
+    unit_key = unit.split('_', 1)[1] if unit.startswith('USD_') else unit
+    return base_value * multipliers.get(unit_key.lower(), 1)
 
-    for unit_key in sorted(multipliers.keys(), key=len, reverse=True):
-        if unit_key.lower() in unit.lower():
-            return base_value * multipliers[unit_key]
 
-    return base_value
+def unit_family(unit: str) -> str:
+    """Group units that can be compared with each other."""
+    if unit == 'USD' or unit.startswith('USD_'):
+        return 'currency'
+    if unit in ('%', 'percent'):
+        return 'percent'
+    if unit in ('bps', 'x'):
+        return unit
+    return 'number'
 
 
 def detect_category(context: str, unit: str) -> str:
@@ -119,9 +121,10 @@ def extract_numbers(content: str) -> list[NumberInstance]:
         r'(?P<currency>[$€£¥])?'  # Optional currency symbol
         r'(?P<number>[\d,]+(?:\.\d+)?)'  # The number itself
         r'\s*'
-        r'(?P<unit>%|bps|x|'  # Common units
+        r'(?P<unit>%|(?:bps|x|'  # Common units
         r'[Tt]rillion|[Bb]illion|[Mm]illion|[Tt]housand|'  # Full words
-        r'[TBMKtbmk]n?|mm|MM)?'  # Abbreviations
+        r'[TBMKtbmk]n?|mm|MM)'  # Abbreviations
+        r'(?![A-Za-z]))?'  # A letter unit must end the word: "12 months" is not 12m
         r'(?!\d)'  # Negative lookahead to avoid partial matches
     )
 
@@ -187,14 +190,15 @@ def find_inconsistencies(numbers: list[NumberInstance]) -> list[dict]:
     """Find potential inconsistencies in extracted numbers."""
     inconsistencies = []
 
-    # Group numbers by category
+    # Group numbers by category and by kind of unit: a revenue figure and a
+    # growth rate quoted in the same sentence are not two versions of one number.
     by_category = defaultdict(list)
     for num in numbers:
         if num.category != 'other':
-            by_category[num.category].append(num)
+            by_category[(num.category, unit_family(num.unit))].append(num)
 
-    # Check each category for mismatches
-    for category, instances in by_category.items():
+    # Check each group for mismatches
+    for (category, _family), instances in by_category.items():
         if len(instances) < 2:
             continue
 
