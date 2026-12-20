@@ -1,6 +1,6 @@
 ---
-name: income-reality-check
-description: Checks whether an income or high-yield ETF's yield is matched by its total return, with return of capital, price return, drawdown and the Promise check. Use when asked if a yield is "real", sustainable, eroding capital, how much of a distribution is return of capital, or to check covered call, option income or dividend ETFs such as JEPI, QYLD or SCHD.
+name: "income-reality-check"
+description: "Checks whether an income or high-yield ETF's yield is matched by its total return, with return of capital, price return, drawdown and the Promise check. Use when asked if a yield is \"real\", sustainable, eroding capital, how much of a distribution is return of capital, or to check covered call, option income or dividend ETFs such as JEPI, QYLD or SCHD."
 ---
 
 # Income reality check

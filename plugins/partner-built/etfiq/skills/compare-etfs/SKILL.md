@@ -1,6 +1,6 @@
 ---
-name: compare-etfs
-description: Compares 2 to 5 US-listed ETFs side by side with ETFIQ data: fees, returns, overlap, risk and return scorecard, and what differs. Use when asked to compare, contrast or choose between ETFs, "X vs Y", "are X and Y the same", or "how do these funds differ".
+name: "compare-etfs"
+description: "Compares 2 to 5 US-listed ETFs side by side with ETFIQ data: fees, returns, overlap, risk and return scorecard, and what differs. Use when asked to compare, contrast or choose between ETFs, \"X vs Y\", \"are X and Y the same\", or \"how do these funds differ\"."
 ---
 
 # Compare 2 to 5 ETFs

@@ -1,6 +1,6 @@
 ---
-name: review-etf
-description: Reviews one US-listed ETF with ETFIQ data: profile and fee, its own benchmark and the gap, the Promise check, trading cost and liquidity, and the risk and return scorecard. Use when asked to review, research, analyze, size up or "tell me about" one ETF by ticker or name, for example "review SPY" or "is JEPI doing what it says".
+name: "review-etf"
+description: "Reviews one US-listed ETF with ETFIQ data: profile and fee, its own benchmark and the gap, the Promise check, trading cost and liquidity, and the risk and return scorecard. Use when asked to review, research, analyze, size up or \"tell me about\" one ETF by ticker or name, for example \"review SPY\" or \"is JEPI doing what it says\"."
 ---
 
 # Review one ETF

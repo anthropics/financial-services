@@ -1,6 +1,6 @@
 ---
-name: etf-committee
-description: Puts one ETF to the ETFIQ Investment Committee: 11 philosophy seats plus the ETFIQ Skeptic, each reading the fund with its own published criteria. Use when asked what the committee, investor styles (Bogle, Graham, Buffett, Lynch, Dalio, Marks and others) or the Skeptic think of an ETF, or to "put JEPI to the committee".
+name: "etf-committee"
+description: "Puts one ETF to the ETFIQ Investment Committee: 11 philosophy seats plus the ETFIQ Skeptic, each reading the fund with its own published criteria. Use when asked what the committee, investor styles (Bogle, Graham, Buffett, Lynch, Dalio, Marks and others) or the Skeptic think of an ETF, or to \"put JEPI to the committee\"."
 ---
 
 # Put a fund to the Investment Committee

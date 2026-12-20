@@ -1,6 +1,6 @@
 ---
-name: find-etfs
-description: Finds US-listed ETFs by theme, issuer, fee, size, yield, index tracked or published ranking, with the whole matching set counted. Use when asked "what ETFs are there for X", "cheapest S&P 500 ETFs", "ETFs yielding over 8% that pay monthly", "top cybersecurity ETFs", or "which ETFs hold NVIDIA".
+name: "find-etfs"
+description: "Finds US-listed ETFs by theme, issuer, fee, size, yield, index tracked or published ranking, with the whole matching set counted. Use when asked \"what ETFs are there for X\", \"cheapest S&P 500 ETFs\", \"ETFs yielding over 8% that pay monthly\", \"top cybersecurity ETFs\", or \"which ETFs hold NVIDIA\"."
 ---
 
 # Find ETFs by theme or screen

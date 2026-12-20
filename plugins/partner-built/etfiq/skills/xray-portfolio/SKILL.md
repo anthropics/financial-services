@@ -1,6 +1,6 @@
 ---
-name: xray-portfolio
-description: X-rays a portfolio of 2 to 10 weighted ETFs with ETFIQ data: concentration flags, pairwise overlap, what it holds underneath, and a hypothetical back-test against an ETFIQ benchmark. Use when asked to analyze, X-ray, stress-check or look through a mix of ETFs, or to build a portfolio from asset class weights and see how it would have done.
+name: "xray-portfolio"
+description: "X-rays a portfolio of 2 to 10 weighted ETFs with ETFIQ data: concentration flags, pairwise overlap, what it holds underneath, and a hypothetical back-test against an ETFIQ benchmark. Use when asked to analyze, X-ray, stress-check or look through a mix of ETFs, or to build a portfolio from asset class weights and see how it would have done."
 ---
 
 # X-ray a portfolio
