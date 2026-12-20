@@ -1,0 +1,22 @@
+{
+  "name": "etfiq",
+  "version": "1.0.0",
+  "description": "Research any US-listed ETF with ETFIQ: dated numbers, each against the fund's own benchmark. Review a fund, compare funds, X-ray a portfolio, check an income fund, put a fund to the Investment Committee, or find funds by theme.",
+  "author": {
+    "name": "ETFIQ",
+    "email": "data@etfiq.com",
+    "url": "https://etfiq.com"
+  },
+  "homepage": "https://etfiq.com/mcp/",
+  "repository": "https://github.com/etfiq/etfiq-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "etf",
+    "etf-research",
+    "fund-analysis",
+    "portfolio",
+    "income",
+    "benchmark"
+  ],
+  "privacyPolicyUrl": "https://etfiq.com/privacy/"
+}

@@ -113,6 +113,12 @@
       "description": "S&P Global - Financial data and analytics skills including company tearsheets, earnings previews, and transaction summaries"
     },
     {
+      "name": "etfiq",
+      "displayName": "ETFIQ",
+      "source": "./plugins/partner-built/etfiq",
+      "description": "US ETF research on ETFIQ data: review, compare, X-ray a portfolio, income check, Investment Committee, find funds. Dated numbers, no advice."
+    },
+    {
       "name": "claude-for-msft-365-install",
       "displayName": "Claude for Microsoft 365 Install",
       "source": "./claude-for-msft-365-install",

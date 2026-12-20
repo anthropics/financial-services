@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "etfiq": {
+      "type": "http",
+      "url": "https://mcp.etfiq.com"
+    }
+  }
+}
