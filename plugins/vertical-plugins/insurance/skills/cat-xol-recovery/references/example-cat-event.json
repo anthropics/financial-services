@@ -1,0 +1,37 @@
+{
+  "_comment": "Fictional cedant, treaty, storm and losses. Used by --self-test.",
+  "treaty": {
+    "name": "Example Cat XOL 2026 (fictional)",
+    "currency": "EUR",
+    "period_start": "2026-01-01",
+    "period_end": "2026-12-31",
+    "retention": "5000000.00",
+    "limit": "10000000.00",
+    "reinstatements": [{ "premium_pct": "100" }],
+    "reinstatement_basis": "pro_rata_amount",
+    "premium_base": "1200000.00",
+    "annual_aggregate": "20000000.00"
+  },
+  "prior": {
+    "recovered": "8000000.00",
+    "cash_received": "6000000.00",
+    "outstanding": "2000000.00"
+  },
+  "hours_clause": {
+    "hours": 72,
+    "interval": "closed",
+    "start_step_minutes": 60,
+    "min_gap_minutes": 60,
+    "start_rule": "any"
+  },
+  "event": "Storm Aurelia",
+  "excluded_loss_policy": "ignore",
+  "losses": [
+    { "id": "L1", "timestamp": "2026-08-01T08:00Z", "amount": "4000000.00", "attribution": "confirmed" },
+    { "id": "L2", "timestamp": "2026-08-02T14:00Z", "amount": "3500000.00", "attribution": "confirmed" },
+    { "id": "L3", "timestamp": "2026-08-03T18:00Z", "amount": "3000000.00", "currency": "CHF",
+      "fx_rate": "1.0500", "fx_source": "fixing on loss date per treaty FX clause", "attribution": "confirmed" },
+    { "id": "L4", "timestamp": "2026-08-04T12:00Z", "amount": "6500000.00", "attribution": "unresolved" },
+    { "id": "L5", "timestamp": "2026-08-05T06:00Z", "amount": "4500000.00", "attribution": "confirmed" }
+  ]
+}

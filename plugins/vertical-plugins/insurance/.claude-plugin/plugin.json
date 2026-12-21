@@ -1,0 +1,8 @@
+{
+  "name": "insurance",
+  "version": "0.1.0",
+  "description": "Insurance and reinsurance workflows: catastrophe excess-of-loss recovery with hours-clause event aggregation, reinstatements and annual aggregate",
+  "author": {
+    "name": "Vladimir Sebo"
+  }
+}
