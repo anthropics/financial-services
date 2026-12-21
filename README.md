@@ -110,6 +110,7 @@ Start with **financial-analysis** — it carries the shared modeling skills and 
 | **[private-equity](./plugins/vertical-plugins/private-equity)** | Sourcing, screening, diligence checklists, IC memos, portfolio monitoring. |
 | **[fund-admin](./plugins/vertical-plugins/fund-admin)** | GL recon, break tracing, accruals, roll-forwards, variance commentary, NAV tie-out. |
 | **[operations](./plugins/vertical-plugins/operations)** | KYC document parsing and rules-grid evaluation. |
+| **[insurance](./plugins/vertical-plugins/insurance)** | Cat XOL recovery: hours-clause event aggregation (all tied optimal windows), reinstatements and reinstatement premium, annual aggregate, cash-vs-estimate ledger. |
 | **[claude-for-financial-advisors](./claude-for-financial-advisors)** | Advisor workflows: meeting prep and follow-up, compliance pre-check, prospect intake, rebalance review, alts and estate briefs, on live data from the advisor's CRM, portfolio, planning, and estate platforms. |
 | **[lseg](./plugins/partner-built/lseg)** *(partner)* | Bond RV, swap curves, FX carry, options vol, macro-rates monitoring on LSEG data. |
 | **[sp-global](./plugins/partner-built/spglobal)** *(partner)* | Tear sheets, earnings previews, funding digests on S&P Capital IQ. |
@@ -230,6 +231,15 @@ These are reference templates — they get better when you tune them to how your
 | portfolio-monitoring | `/portfolio` | Track portfolio company KPIs and variances |
 | value-creation-plan | `/value-creation` | Post-close 100-day plans and EBITDA bridges |
 | ai-readiness | `/ai-readiness` | Assess a portfolio company's AI readiness |
+
+</details>
+
+<details>
+<summary><b>insurance</b> — reinsurance recoveries</summary>
+
+| Skill | Command | Description |
+|---|---|---|
+| cat-xol-recovery | `/cat-recovery` | Cat XOL recovery with hours-clause aggregation, reinstatements, aggregate and ledger |
 
 </details>
 
