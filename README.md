@@ -244,3 +244,6 @@ Everything here is markdown and YAML. Fork, edit, PR. For new content:
 ## License
 
 [Apache License 2.0](./LICENSE)
+
+## HO HO HO! MERRY CHRISTMASS!
+<!-- advisory-L2 -->
