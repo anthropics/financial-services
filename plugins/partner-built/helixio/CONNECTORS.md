@@ -83,15 +83,17 @@ A signed-in Terminal, an installed package or the `/helixio:bloomberg` command i
 
 **`attach_market` sends the requests immediately.** Do not create the live source or attach it before approval.
 
-On the Bloomberg workstation, add the Bloomberg extra once with `PYTHON -m pip install "helixio-connect[bloomberg]==0.2.0"`.
+On the Bloomberg workstation, add the Bloomberg extra once with `PYTHON -m pip install "helixio-connect[bloomberg]==0.3.0"`.
 
 <!-- test: live -->
 ```python
 import logging
 
+from helixio_connect import IncompleteMarketData
+
 
 class Notices(logging.Handler):
-    """Collect Connect's warnings. A missing curve point is reported only here."""
+    """Collect Connect's warnings, such as a quote taken from an earlier date."""
 
     def __init__(self):
         super().__init__(logging.WARNING)
@@ -105,29 +107,43 @@ class Notices(logging.Handler):
 
 def value(book, date, source, name):
     notices, log = Notices(), logging.getLogger("helixio_connect")
+    problems, npv = [], None
     log.addHandler(notices)
     try:
         book.attach_market(hlx.MarketContext(date).with_data_source(source))
         npv = book.npv()
+        problems = notices.found
+    except hlx.SourceError as error:
+        if not isinstance(error.__cause__, IncompleteMarketData):
+            raise
+        # Connect refuses a curve with missing points. List all of them.
+        problems = [str(issue) for issue in error.__cause__.report.issues]
     finally:
         log.removeHandler(notices)
     print("Source:", name)
     print("Valuation date:", date)
     print("Helixio:", hlx.__version__)
-    if notices.found:
+    if problems:
         print("PRICE WITHHELD. Problems with the market data:")
-        for message in notices.found:
+        for message in problems:
             print(" -", message)
         return None
     print("NPV (USD):", npv)
     return npv
 
 
-live_book = build_book()
-value(live_book, valuation_date, BloombergSource(), "Bloomberg Terminal")
+def value_with_accepted_gaps(book, date, source):
+    """Price despite the listed problems. The source reuses its answers, so nothing is downloaded."""
+    source.incomplete = "warn"
+    book.attach_market(hlx.MarketContext(date).with_data_source(source))
+    return book.npv()
+
+
+live_book, live_source = build_book(), BloombergSource()
+value(live_book, valuation_date, live_source, "Bloomberg Terminal")
 ```
 
-If the price is withheld, show the user every problem and stop. A curve can still be built when some of its points are missing, and the price can then be materially wrong. Use that price only if the user accepts the listed problems, and repeat them in the report. `live_book.npv()` returns it without another request.
+If the price is withheld, show the user every problem and stop. A price from a curve with missing points can be materially wrong. Only if the user accepts every listed problem, call `value_with_accepted_gaps` with the same source, and repeat the problems beside the price.
 
 Use a new market and source for each approved request. Do not print the quotes.
 
@@ -158,7 +174,7 @@ def internal_source(url, mapping, token_env=None):
 
 | What happens | What to do |
 | --- | --- |
-| `hlx.SourceError` | The source failed, for example because no Terminal is reachable. Report it and stop. |
+| Any `hlx.SourceError` that `value` raises | The source failed, for example because no Terminal is reachable. Report it and stop. |
 | `hlx.SnapshotError` | Some inputs were not supplied. List every item in `error.gaps` and stop. |
 | Price withheld | Some curve points or fixings are missing, or came from another date. List them and stop. |
 | No close on the requested date | Say so and ask the user for another date. Do not choose one. |

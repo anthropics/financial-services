@@ -103,7 +103,7 @@ For Bloomberg, an internal API or any real close, follow [CONNECTORS.md](../../C
 - Creating a plan is offline. **Attaching a live source to a book sends requests immediately**, before any price is read. Get approval first.
 - A single-task approval covers only the source, date and scope you described. Ask separately before any historical series or batch.
 - Report missing access, quotes or closes. Never use another date or synthetic data in their place.
-- Connect can build a curve with points missing and report it only as a log warning. Use the `value` function in CONNECTORS.md, which withholds the price when that happens.
+- Connect refuses a curve with points missing. Use the `value` function in CONNECTORS.md, which lists them and withholds the price. It also withholds the price when Connect used a substitute, such as an earlier print.
 - Keep vendor values out of files, logs, commits and examples.
 
 ## Persistent skills

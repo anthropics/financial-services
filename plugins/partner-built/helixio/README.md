@@ -50,7 +50,7 @@ Each report gives the terms, market source, valuation date, engine version and u
 
 | Host | Status |
 | --- | --- |
-| Claude Code on macOS (Apple silicon) | Tested with `helixio-ai` 0.3.0 and Helixio 0.2.0 |
+| Claude Code on macOS (Apple silicon) | Tested with `helixio-ai` 0.3.1 and Helixio 0.2.0 |
 | Claude Code on Linux and Windows | Not tested yet |
 | Claude Cowork | Not tested yet. It must allow local commands and package downloads. Bloomberg will not work unless the commands run on the Terminal workstation. |
 | Claude Managed Agents | Not supported |

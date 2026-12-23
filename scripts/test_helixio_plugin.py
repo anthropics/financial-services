@@ -4,7 +4,7 @@
     python3 scripts/test_helixio_plugin.py
 
 The fixture tests need no packages. To run the engine tests too, set HELIXIO_AI_PACKAGE to a
-requirement or wheel path for helixio-ai 0.3.0 or later. They install it into temporary folders.
+requirement or wheel path for helixio-ai 0.3.1 or later. They install it into temporary folders.
 No test opens a Bloomberg session or contacts a market data service.
 """
 import contextlib
@@ -97,7 +97,7 @@ class Host:
 
     def __init__(self, folder, **state):
         self.folder, self.commands = folder, []
-        self.schema, self.version, self.ready = 1, "0.3.0", True
+        self.schema, self.version, self.ready = 1, "0.3.1", True
         self.pip, self.after = 0, {}
         vars(self).update(state)
 
@@ -554,6 +554,18 @@ class Partial:
 fake = Partial()
 shown = step('live')
 assert 'PRICE WITHHELD' in shown and 'USD-SOFR-OIS:5Y' in shown and 'NPV' not in shown, shown
+assert 'Source: Bloomberg Terminal' in shown
+class Closed:
+    def __getattr__(self, name): raise AssertionError('a second download')
+fake = names['live_source']._given = Closed()
+accepted = names['value_with_accepted_gaps'](names['live_book'], day, names['live_source'])
+assert isinstance(accepted, float) and names['live_source'].last_report.omitted
+class Failing(Partial):
+    def history(self, *a, **k): raise connect.BloombergError('no session')
+fake = Failing()
+try: step('live')
+except hlx.SourceError as error: assert 'no session' in str(error)
+else: raise AssertionError('expected a source failure')
 for fake in (connect.synthetic_transport(dt.date(2026, 11, 16)), connect.FakeTransport()):
     try: step('live')
     except hlx.SnapshotError as error: assert error.gaps.to_dict()['key']

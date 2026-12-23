@@ -15,8 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-MINIMUM = (0, 3, 0)
-PACKAGE = "helixio-ai>=0.3.0,<0.4"
+MINIMUM = (0, 3, 1)
+PACKAGE = "helixio-ai>=0.3.1,<0.4"
 SCHEMA = 1
 SKILLS = {"helixio", "helixio-ai", "helixio-connect"}
 SMOKE = "Receive fixed 4% on a 5Y USD SOFR swap for USD 10 million"
@@ -91,7 +91,7 @@ def check(python):
         raise Blocked(f"Missing bundled skills: {', '.join(sorted(SKILLS - names))}.", upgrade)
     version = listing.get("package_version")
     if version_tuple(version) < MINIMUM:
-        raise Blocked(f"Helixio AI {version} is older than 0.3.0.", upgrade)
+        raise Blocked(f"Helixio AI {version} is older than 0.3.1.", upgrade)
     return version, sorted(SKILLS)
 
 
