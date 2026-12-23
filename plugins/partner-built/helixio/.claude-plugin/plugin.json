@@ -1,6 +1,6 @@
 {
   "name": "helixio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Helixio is an open-source (Apache 2.0) fixed-income pricing and risk library for AI agents. Price swaps, bonds, options and credit, explain daily P&L and report portfolio risk, on synthetic data or your own Bloomberg or internal API data.",
   "author": {
     "name": "Helixio"

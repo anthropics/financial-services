@@ -16,7 +16,7 @@ It needs no other plugin from this marketplace. Then run:
 /helixio:setup
 ```
 
-Setup creates an isolated Python environment, installs `helixio-ai` from PyPI and prices a sample swap. Later runs reuse that environment.
+Setup creates an isolated Python environment, installs `helixio-ai>=0.3.2,<0.4` from PyPI and prices a sample swap. Later runs reuse that environment or upgrade an older managed installation. Version 0.3.2 includes the bond quote and risk defaults.
 
 ## Commands
 
@@ -55,7 +55,7 @@ Each report gives the terms, market source, valuation date, engine version and u
 
 | Host | Status |
 | --- | --- |
-| Claude Code on macOS (Apple silicon) | Tested with `helixio-ai` 0.3.1 and Helixio 0.2.0 |
+| macOS (Apple silicon) | Plugin integration tests passed with Helixio AI 0.3.2, Helixio 0.2.0 and Helixio Connect 0.3.0. The last interactive Claude Code test used Helixio AI 0.3.1. |
 | Claude Code on Linux and Windows | Not tested yet |
 | Claude Cowork | Not tested yet. It must allow local commands and package downloads. Bloomberg will not work unless the commands run on the Terminal workstation. |
 | Claude Managed Agents | Not supported |
