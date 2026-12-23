@@ -1,5 +1,5 @@
 ---
-description: Report NPV, DV01 and SOFR buckets for a book
+description: Infer risk measures for a trade or book, including DV01 and buckets for bonds and swaps and CS01 for CDS
 argument-hint: "<positions separated by semicolons>"
 ---
 

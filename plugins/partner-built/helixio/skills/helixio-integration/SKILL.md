@@ -50,9 +50,9 @@ PYTHON -I -m helixio_ai skills export --directory NEW_PATH
 
 ## Price
 
-1. Collect every term. A swap needs side, fixed rate, tenor and USD notional. A forward needs side, EUR amount, USD per EUR rate and value date. A bond needs coupon, issue date, maturity and face. Ask for anything missing. Never supply a default.
+1. Collect the required terms. A swap needs side, fixed rate, tenor and USD notional. A forward needs side, EUR amount, USD per EUR rate and value date. A bond needs coupon, issue date, maturity and face. Ask for missing trade terms.
 2. For a bond, the built-in tool uses semiannual ACT/ACT.ICMA coupons. If the user has not stated these conventions, ask them to confirm before pricing.
-3. Pass the user's wording as one single-quoted argument. If it contains a single quote, go to step 4.
+3. For a calculation requiring a bond clean price input, such as yield, use the core skill. When the quote is omitted use 100.0 per 100 face and label it assumed par. Preserve any given price and basis. Never fill a missing market observation or computed value with par. For standard synthetic pricing pass the user's wording as a single argument. If it contains a single quote, go to step 4.
 
    ```sh
    PYTHON -I -m helixio_ai ask 'Receive fixed 4% on a 5Y USD SOFR swap for USD 10 million'
@@ -75,7 +75,13 @@ Examples:
 
 **Curve.** Run `ask 'Build the synthetic USD SOFR curve'`. On `built`, report each node's tenor, date, discount factor and zero rate, and its calibration residual in USD per million. Offer only this fixed synthetic curve here. Use the `helixio` skill for another curve.
 
-**Risk.** Prefix the positions with `Risk:` and separate them with semicolons, in the user's order. Use the forms in Price. A book holds up to 20 swaps, bonds and EUR/USD forwards.
+**Risk.** Infer measures from each instrument, including follow-ups about previous positions. Explicit measures take priority. For pricing alone accept NPV without DV01, a bond breakdown or book sensitivities.
+
+- Bonds and interest rate swaps need DV01 and bucketed risk. Use the SOFR par ladder for the supported synthetic book. For zero-rate buckets use `hlx.risk.rates.DV01_BUCKETED` with `hlx.risk.rates.DV01`.
+- For CDS and CDS indices use `hlx.risk.credit.CS01` through the core `helixio` skill. For other products select supported measures from the product card and `hlx.risk.catalogue()`.
+- For mixed books preserve trade IDs, market, date and currency. Report credit and rates sensitivities separately. If the user requests a real source, follow Connected market data first. If a requested measure is unavailable explain the gap.
+
+**Synthetic book only.** Prefix up to 20 supported swaps, bonds and EUR/USD forwards with `Risk:` and separate them with semicolons in the user's order. Use the forms in Price.
 
 ```sh
 PYTHON -I -m helixio_ai ask 'Risk: Receive fixed 4% on a 5Y USD SOFR swap for USD 10 million; 4.5% USD fixed bond issued 2025-05-15 due 2035-05-15 face USD 1m; Buy EUR 1m forward at 1.11 USD per EUR on 2027-03-25'
@@ -91,7 +97,7 @@ In a book, all USD cash flows use the SOFR curve. A forward priced alone uses a 
 ## Verify
 
 ```sh
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/helixio-integration/scripts/verify_report.py" RESULT.json
+PYTHON "${CLAUDE_PLUGIN_ROOT}/skills/helixio-integration/scripts/verify_report.py" RESULT.json
 ```
 
 For a book, add `--order` with the user's sequence, such as `--order swap,bond,forward`. If `consistent` is false, show the `mismatches` and withhold the affected figures. Do not correct them.

@@ -89,7 +89,7 @@ class Packaging(unittest.TestCase):
         text = (SKILL / "SKILL.md").read_text()
         for block in re.findall(r"```sh\n(.*?)```", text, re.DOTALL):
             for line in filter(None, map(str.strip, block.splitlines())):
-                self.assertRegex(line, r'^(PYTHON -I -m helixio_ai |python3 "\$\{CLAUDE_PLUGIN_ROOT\})')
+                self.assertRegex(line, r'^(PYTHON -I -m helixio_ai |(?:PYTHON|python3) "\$\{CLAUDE_PLUGIN_ROOT\})')
 
 
 class Host:
@@ -110,6 +110,7 @@ class Host:
             python = setup.environment_python(Path(command[-1]))
             python.parent.mkdir(parents=True)
             python.touch()
+            (Path(command[-1]) / "pyvenv.cfg").touch()
             return reply(0)
         if "install" in command:
             vars(self).update(self.after)
@@ -153,6 +154,54 @@ class SetupFixtures(Temporary):
         self.assertEqual((code, second["action"], second["python"]), (0, "reused", first["python"]))
         self.assertEqual((again.count("install"), again.count("venv")), (0, 0))
         self.assertEqual(again.count("doctor"), 1)
+
+    def test_smoke_accepts_price_only(self):
+        price = dict(status="priced", synthetic=True, as_of="2026-09-25", version="x", npv_usd=0)
+        with mock.patch.object(setup, "cli", return_value=(0, price)):
+            result = setup.smoke("python")
+        self.assertEqual(result["npv_usd"], 0)
+        self.assertNotIn("dv01_usd_per_bp", result)
+
+    def test_stale_parent_marker_cannot_authorize_a_replacement(self):
+        (self.tmp / setup.MARKER).touch()
+        folder = self.tmp / "venv"
+        folder.mkdir()
+        (folder / "keep").write_text("mine")
+        for invalid in (None, "unknown"):
+            if invalid:
+                (folder / setup.MARKER).write_text(invalid)
+            host = Host(self.tmp)
+            self.assertEqual(self.go(host, "--data-dir", self.tmp)[0], 1)
+            self.assertEqual(host.commands, [])
+            self.assertEqual((folder / "keep").read_text(), "mine")
+
+    def test_broken_owned_directory_is_preserved(self):
+        self.go(Host(self.tmp), "--data-dir", self.tmp)
+        folder = self.tmp / "venv"
+        setup.environment_python(folder).unlink()
+        (folder / "keep").write_text("mine")
+        host = Host(self.tmp)
+        code, result = self.go(host, "--data-dir", self.tmp)
+        self.assertEqual((code, result["status"]), (0, "ready"))
+        self.assertEqual(host.count("--clear"), 0)
+        self.assertEqual(next(self.tmp.glob("helixio-backup-*/venv/keep")).read_text(), "mine")
+
+    def test_linked_environment_and_marker_are_refused(self):
+        folder = self.tmp / "venv"
+        target = self.tmp / "other"
+        target.mkdir()
+        (target / setup.MARKER).write_bytes(setup.OWNER.encode())
+        try:
+            folder.symlink_to(target, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(str(exc))
+        host = Host(self.tmp)
+        self.assertEqual(self.go(host, "--data-dir", self.tmp)[0], 1)
+        folder.unlink()
+        folder.mkdir()
+        (folder / setup.MARKER).symlink_to(target / setup.MARKER)
+        self.assertEqual(self.go(host, "--data-dir", self.tmp)[0], 1)
+        self.assertEqual(host.commands, [])
 
     def test_old_environment_is_upgraded_in_isolation(self):
         self.go(Host(self.tmp), "--data-dir", self.tmp)
@@ -225,6 +274,15 @@ class SetupFixtures(Temporary):
 
 
 class ReportFixtures(unittest.TestCase):
+    def test_price_only_reports_need_no_risk_or_bond_breakdown(self):
+        base = dict(status="priced", as_of="2026-09-25", version="x",
+                    market={"synthetic": True}, npv_usd=15.0)
+        for trade in ({"tenor": "5Y"}, {"coupon_percent": 4.5, "face_usd": 100}):
+            self.assertEqual(verify_report.verify(dict(base, trade=trade)), [])
+        book = dict(base, trade={"positions": [{"tenor": "5Y"}]},
+                    positions=[{"id": "1", "npv_usd": 15.0}])
+        self.assertEqual(verify_report.verify(book, ["swap"]), [])
+
     def risk(self):
         def item(key, npv, dv01, buckets):
             return {"id": key, "npv_usd": npv, "dv01_usd_per_bp": dv01,
@@ -572,7 +630,28 @@ for fake in (connect.synthetic_transport(dt.date(2026, 11, 16)), connect.FakeTra
     else: raise AssertionError('expected missing data')
 print('ok')"""))
 
-    def test_any_connect_warning_withholds_the_price(self):
+    def test_substitutions_reported_on_every_fetch_without_logs(self):
+        self.assertIn("ok", self.connected("""
+from helixio_connect.completeness import FetchReport, QuoteIssue
+step('plan')
+fake = connect.synthetic_transport(day)
+step('live')
+class Carried(original):
+    @property
+    def last_report(self):
+        issue = QuoteIssue('strip', 'DEPOSIT:ON', None, 'substituted', 'prior print')
+        return FetchReport(day, (issue,))
+source = Carried(transport=fake)
+for exact in (False, False, True):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        names['value'](names['build_book'](), day, source, 'Test', exact=exact)
+    shown = out.getvalue()
+    assert 'Substitution: DEPOSIT:ON prior print' in shown, shown
+    assert ('NPV (USD):' in shown) != exact, shown
+print('ok')"""))
+
+    def test_logging_is_supplementary(self):
         self.assertIn("ok", self.connected("""
 step('plan')
 class Noisy:
@@ -585,7 +664,8 @@ class Noisy:
         return self.inner.history(*a, **k)
 fake = Noisy()
 Noisy.text = 'X has no print on 2026-11-17; X carries its print of 2026-11-16'
-assert 'NPV' not in step('live')
+shown = step('live')
+assert 'NPV (USD):' in shown and 'Connect warnings:' in shown, shown
 fake = Noisy()
 Noisy.text = 'Bloomberg may impose daily, monthly or other historical download limits.'
 assert 'NPV (USD):' in step('live')

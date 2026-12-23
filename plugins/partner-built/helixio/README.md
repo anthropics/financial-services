@@ -25,10 +25,15 @@ Setup creates an isolated Python environment, installs `helixio-ai` from PyPI an
 | `/helixio:setup` | Set up or check the local environment |
 | `/helixio:price` | Price a swap, bond, FX forward or other supported trade |
 | `/helixio:curve` | Build the synthetic USD SOFR curve and show its calibration residuals |
-| `/helixio:risk` | Report NPV, DV01 and SOFR buckets for a book |
+| `/helixio:risk` | Select risk measures by instrument, including DV01 and buckets for bonds and swaps, and CS01 for CDS |
 | `/helixio:bloomberg` | Value a trade on authorized Bloomberg or internal API data |
 
 You can also ask in your own words. The `helixio-integration` skill handles the request.
+
+Explicit measures take priority. Price-only requests do not require risk measures.
+If a calculation needs a clean bond quote and you omit it, the skill assumes
+100.0 per 100 face and marks it as assumed. Curve valuations and requests
+for observed quotes keep their own pricing basis.
 
 ## Examples
 
@@ -60,6 +65,8 @@ Each report gives the terms, market source, valuation date, engine version and u
 In Claude Code the environment is in the plugin's data folder. It survives plugin updates, and uninstalling the plugin deletes it by default. On other hosts setup uses `~/.local/share/helixio-plugin`, or `%LOCALAPPDATA%\helixio-plugin` on Windows.
 
 Setup does not write to your personal skills. To keep the Helixio skills after removing the plugin, run `/helixio:setup persistent`. This uses a separate environment in a folder you choose.
+
+Setup checks the ownership marker inside `venv` and refuses linked or unrecognized environments. If only the old parent marker exists, use `--python` to check that interpreter or choose a new `--data-dir`. Recovery retains a broken managed environment under `helixio-backup-*/venv` in the data directory.
 
 ## Market data
 

@@ -11,8 +11,10 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 MINIMUM = (0, 3, 1)
@@ -21,6 +23,7 @@ SCHEMA = 1
 SKILLS = {"helixio", "helixio-ai", "helixio-connect"}
 SMOKE = "Receive fixed 4% on a 5Y USD SOFR swap for USD 10 million"
 MARKER = ".helixio-plugin-environment"
+OWNER = "helixio-plugin-v1\n"
 PLUGIN = Path(__file__).resolve().parents[3]
 
 
@@ -97,14 +100,16 @@ def check(python):
 
 def smoke(python):
     code, result = cli(python, "ask", SMOKE)
-    if code or not result or result.get("status") != "priced" or result.get("synthetic") is not True:
+    if (code or not result or result.get("status") != "priced"
+            or result.get("synthetic") is not True
+            or any(result.get(key) is None for key in ("version", "as_of", "npv_usd"))):
         raise Blocked("The synthetic smoke valuation failed.", "Run doctor and check its findings.")
     keys = ("as_of", "npv_usd", "dv01_usd_per_bp", "synthetic")
     # The result names the pricing engine, which has its own version.
     return {
         "request": SMOKE,
         "helixio_engine": result["version"],
-        **{key: result[key] for key in keys},
+        **{key: result[key] for key in keys if key in result},
     }
 
 
@@ -129,11 +134,16 @@ def create(folder):
             usable = run([*command, "-I", "-c", probe], timeout=60).returncode == 0
         except Blocked:
             continue
-        if usable and run([*command, "-I", "-m", "venv", "--clear", folder], 300).returncode == 0:
-            return
+        if usable:
+            folder.mkdir()
+            if run([*command, "-I", "-m", "venv", folder], 300).returncode == 0:
+                return
+            raise Blocked("Python could not create the environment.", "Check venv and disk space.")
     uv = shutil.which("uv")
-    if uv and run([uv, "venv", "--clear", "--seed", "--python", "3.12", folder], 600).returncode == 0:
-        return
+    if uv:
+        folder.mkdir()
+        if run([uv, "venv", "--seed", "--python", "3.12", folder], 600).returncode == 0:
+            return
     raise Blocked(
         "No Python 3.12 or later that can create a virtual environment was found.",
         "Install Python 3.12 or later, including its venv module, then run setup again.",
@@ -165,13 +175,26 @@ def default_data_dir():
     return Path(base) / "helixio-plugin"
 
 
+def reject_link(path):
+    # Python 3.9 lacks Path.is_junction(). Reject Windows reparse points too.
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return
+    reparse = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    if stat.S_ISLNK(info.st_mode) or reparse:
+        raise Blocked(f"Refusing linked path: {path}", "Choose an unlinked --data-dir.")
+
+
 def resolve_data_dir(value):
     if value is not None and ("$" in value or not value.strip()):
         raise Blocked(
             "The plugin data directory was not filled in by this host.",
             "Run setup without --data-dir to use a per-user folder.",
         )
-    folder = (Path(value) if value else default_data_dir()).expanduser().resolve()
+    folder = (Path(value) if value else default_data_dir()).expanduser()
+    reject_link(folder)
+    folder = folder.resolve()
     if folder == PLUGIN or PLUGIN in folder.parents:
         raise Blocked(
             "The environment must be outside the plugin folder.",
@@ -182,26 +205,41 @@ def resolve_data_dir(value):
 
 def prepare(data_dir, package):
     """Reuse, upgrade or create the environment that this script manages."""
-    folder, marker = data_dir / "venv", data_dir / MARKER
+    folder = data_dir / "venv"
+    marker = folder / MARKER
     python = environment_python(folder)
-    if folder.exists() and not marker.is_file():
-        raise Blocked(
-            f"{folder} exists but was not created by this plugin.",
-            "Choose another --data-dir, or pass that environment's interpreter with --python.",
-        )
-    if python.exists():
+    reject_link(folder)
+    existing = folder.exists()
+    if existing:
+        if not folder.is_dir():
+            raise Blocked(f"{folder} is not a directory.", "Choose another --data-dir.")
+        # The executable itself is normally a symlink on Unix.
+        for path in (marker, folder / "pyvenv.cfg", python.parent):
+            reject_link(path)
+        if not marker.is_file() or marker.read_bytes() != OWNER.encode():
+            raise Blocked(
+                f"Cannot verify ownership of {folder}.",
+                "Choose a fresh --data-dir or check the existing interpreter with --python.",
+            )
+    if existing and python.exists() and (folder / "pyvenv.cfg").is_file():
         try:
             return python, *check(python), "reused"
         except Blocked:
-            if run([python, "-I", "-m", "pip", "--version"]).returncode == 0:
+            try:
+                has_pip = run([python, "-I", "-m", "pip", "--version"]).returncode == 0
+            except Blocked:
+                has_pip = False
+            if has_pip:
                 install(python, package)
                 return python, *check(python), "upgraded"
-    try:
-        data_dir.mkdir(parents=True, exist_ok=True)
-        marker.write_text("Created by the Helixio plugin. Safe to delete with the venv folder.\n")
-    except OSError as exc:
-        raise Blocked(f"Cannot write to {data_dir}: {exc.strerror}.", "Choose another --data-dir.") from None
+    data_dir.mkdir(parents=True, exist_ok=True)
+    # Never clear a directory. Keep a broken managed environment for recovery.
+    if existing:
+        backup = Path(tempfile.mkdtemp(prefix="helixio-backup-", dir=data_dir))
+        folder.rename(backup / "venv")
     create(folder)
+    with marker.open("xb") as handle:
+        handle.write(OWNER.encode())
     install(python, package)
     return python, *check(python), "created"
 
@@ -229,6 +267,8 @@ def main(argv=None):
             "skills": skills,
             "smoke": smoke(python),
         }
+    except OSError as exc:
+        result = {"status": "blocked", "reason": str(exc), "hint": "Check --data-dir permissions."}
     except Blocked as exc:
         result = {"status": "blocked", "reason": exc.reason, "hint": exc.hint}
     print(json.dumps(result, indent=2))

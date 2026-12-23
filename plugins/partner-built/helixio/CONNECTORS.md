@@ -93,40 +93,55 @@ from helixio_connect import IncompleteMarketData
 
 
 class Notices(logging.Handler):
-    """Collect Connect's warnings, such as a quote taken from an earlier date."""
+    """Count supplementary warnings without copying provider values."""
 
     def __init__(self):
         super().__init__(logging.WARNING)
-        self.found = []
+        self.count = 0
 
     def emit(self, record):
         message = record.getMessage()
         if not message.startswith("Bloomberg may impose"):  # The general allowance notice.
-            self.found.append(message)
+            self.count += 1
 
 
-def value(book, date, source, name):
+def report_inputs(report):
+    for issue in report.substituted:
+        print("Substitution:", issue)
+    for issue in report.omitted:
+        print("Omission:", issue)
+
+
+def value(book, date, source, name, *, exact=False):
     notices, log = Notices(), logging.getLogger("helixio_connect")
-    problems, npv = [], None
+    npv = None
     log.addHandler(notices)
     try:
         book.attach_market(hlx.MarketContext(date).with_data_source(source))
-        npv = book.npv()
-        problems = notices.found
+        report = source.last_report
+        if report is not None and not report.omitted and not (exact and report.substituted):
+            npv = book.npv()
     except hlx.SourceError as error:
         if not isinstance(error.__cause__, IncompleteMarketData):
             raise
         # Connect refuses a curve with missing points. List all of them.
-        problems = [str(issue) for issue in error.__cause__.report.issues]
+        report = error.__cause__.report
     finally:
         log.removeHandler(notices)
     print("Source:", name)
     print("Valuation date:", date)
     print("Helixio:", hlx.__version__)
-    if problems:
-        print("PRICE WITHHELD. Problems with the market data:")
-        for message in problems:
-            print(" -", message)
+    if report is None:
+        print("PRICE WITHHELD. No fetch report for this valuation.")
+        return None
+    report_inputs(report)
+    if notices.count:
+        print("Connect warnings:", notices.count)
+    if exact and report.substituted:
+        print("PRICE WITHHELD. Exact observations requested.")
+        return None
+    if report.omitted or npv is None:
+        print("PRICE WITHHELD. Review missing market data.")
         return None
     print("NPV (USD):", npv)
     return npv
@@ -136,6 +151,7 @@ def value_with_accepted_gaps(book, date, source):
     """Price despite the listed problems. The source reuses its answers, so nothing is downloaded."""
     source.incomplete = "warn"
     book.attach_market(hlx.MarketContext(date).with_data_source(source))
+    report_inputs(source.last_report)
     return book.npv()
 
 
@@ -143,7 +159,9 @@ live_book, live_source = build_book(), BloombergSource()
 value(live_book, valuation_date, live_source, "Bloomberg Terminal")
 ```
 
-If the price is withheld, show the user every problem and stop. A price from a curve with missing points can be materially wrong. Only if the user accepts every listed problem, call `value_with_accepted_gaps` with the same source, and repeat the problems beside the price.
+Read `source.last_report` after every fetch, including cached requests. Disclose each supported substitution with its key and reason beside the valuation, even when no warning was logged. Logging is supplementary. A substitution alone permits pricing. For an exact close or a request for exact observations, pass `exact=True` and stop on any substitution.
+
+If the price is withheld, show the user every problem and stop. Only for reported omissions, after the user accepts every listed gap, call `value_with_accepted_gaps` with the same source and repeat the problems beside the price. A missing report requires investigation.
 
 Use a new market and source for each approved request. Do not print the quotes.
 
@@ -176,8 +194,8 @@ def internal_source(url, mapping, token_env=None):
 | --- | --- |
 | Any `hlx.SourceError` that `value` raises | The source failed, for example because no Terminal is reachable. Report it and stop. |
 | `hlx.SnapshotError` | Some inputs were not supplied. List every item in `error.gaps` and stop. |
-| Price withheld | Some curve points or fixings are missing, or came from another date. List them and stop. |
+| Price withheld | List missing inputs or the missing report and stop. |
 | No close on the requested date | Say so and ask the user for another date. Do not choose one. |
 | The user declines | Stay offline. Offer a synthetic example only if it is clearly labelled as one. |
 
-Never replace missing data with another date, an estimate or synthetic values.
+Never silently change the valuation date, invent a quote or fall back to synthetic values.
