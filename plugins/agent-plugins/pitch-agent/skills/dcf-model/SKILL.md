@@ -303,7 +303,9 @@ Where Exit Multiple comes from:
 PV of Terminal Value = Terminal Value / (1 + WACC)^Final Period
 
 Where Final Period accounts for timing:
-5-year model with mid-year convention: Period = 4.5
+5-year model with mid-year convention:
+- Perpetuity growth method: Period = 4.5 (terminal cash flows also arrive mid-year)
+- Exit multiple method: Period = 5.0 (the sale happens at the end of Year 5)
 ```
 
 **Terminal Value Sanity Check:**
