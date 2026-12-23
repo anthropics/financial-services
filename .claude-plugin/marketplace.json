@@ -113,6 +113,12 @@
       "description": "S&P Global - Financial data and analytics skills including company tearsheets, earnings previews, and transaction summaries"
     },
     {
+      "name": "helixio",
+      "displayName": "Helixio",
+      "source": "./plugins/partner-built/helixio",
+      "description": "Helixio is an open-source (Apache 2.0) fixed-income pricing and risk library for AI agents. Price swaps, bonds, options and credit, explain daily P&L and report portfolio risk, on synthetic data or your own Bloomberg or internal API data."
+    },
+    {
       "name": "claude-for-msft-365-install",
       "displayName": "Claude for Microsoft 365 Install",
       "source": "./claude-for-msft-365-install",

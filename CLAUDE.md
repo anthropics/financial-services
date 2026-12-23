@@ -17,7 +17,7 @@ Cowork plugins and Claude Managed Agent templates for financial services. Each n
 │   │       ├── commands/
 │   │       ├── skills/
 │   │       └── .mcp.json
-│   └── partner-built/               #   partner plugins (LSEG, S&P Global)
+│   └── partner-built/               #   partner plugins (LSEG, S&P Global, Helixio)
 ├── managed-agent-cookbooks/         # CMA cookbooks (one dir per named agent)
 │   └── <slug>/
 │       ├── agent.yaml               #   system + skills → ../../plugins/agent-plugins/<slug>/...
