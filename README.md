@@ -39,7 +39,7 @@ For Managed Agent deployment — `agent.yaml`, leaf-worker subagents, steering-e
 plugins/
   agent-plugins/               # Named agents — one self-contained plugin each
   vertical-plugins/            # Skill + command bundles by FSI vertical, plus MCP connectors
-  partner-built/               # Partner-authored plugins (LSEG, S&P Global)
+  partner-built/               # Partner-authored plugins (LSEG, S&P Global, Helixio)
 managed-agent-cookbooks/       # Claude Managed Agent cookbooks — one dir per agent
 claude-for-msft-365-install/   # Admin tooling to provision the Claude Microsoft 365 add-in
 scripts/                       # deploy-managed-agent.sh · check.py · validate.py · orchestrate.py · sync-agent-skills.py
@@ -113,6 +113,7 @@ Start with **financial-analysis** — it carries the shared modeling skills and 
 | **[claude-for-financial-advisors](./claude-for-financial-advisors)** | Advisor workflows: meeting prep and follow-up, compliance pre-check, prospect intake, rebalance review, alts and estate briefs, on live data from the advisor's CRM, portfolio, planning, and estate platforms. |
 | **[lseg](./plugins/partner-built/lseg)** *(partner)* | Bond RV, swap curves, FX carry, options vol, macro-rates monitoring on LSEG data. |
 | **[sp-global](./plugins/partner-built/spglobal)** *(partner)* | Tear sheets, earnings previews, funding digests on S&P Capital IQ. |
+| **[helixio](./plugins/partner-built/helixio)** *(partner)* | Swap, bond and FX forward pricing, SOFR curves and portfolio risk with the open source Helixio library. |
 
 ## MCP Integrations
 

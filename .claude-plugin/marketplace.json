@@ -113,6 +113,12 @@
       "description": "S&P Global - Financial data and analytics skills including company tearsheets, earnings previews, and transaction summaries"
     },
     {
+      "name": "helixio",
+      "displayName": "Helixio",
+      "source": "./plugins/partner-built/helixio",
+      "description": "Price swaps, bonds and FX forwards, build curves and report portfolio risk with the open source Helixio library, on synthetic data or authorized Bloomberg and internal API data."
+    },
+    {
       "name": "claude-for-msft-365-install",
       "displayName": "Claude for Microsoft 365 Install",
       "source": "./claude-for-msft-365-install",

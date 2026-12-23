@@ -1,0 +1,68 @@
+# Helixio
+
+Price swaps, bonds and FX forwards, build a SOFR curve and report portfolio risk in plain English. [Helixio](https://helixio.xyz), an open source fixed-income library, does the calculations on your machine.
+
+The plugin uses synthetic data by default, so you can try it without a market data subscription or an API key. You can also value trades on your own Bloomberg Terminal or internal market data API.
+
+## Install
+
+```
+/plugin install helixio --marketplace anthropics/financial-services
+```
+
+It needs no other plugin from this marketplace. Then run:
+
+```
+/helixio:setup
+```
+
+Setup creates an isolated Python environment, installs `helixio-ai` from PyPI and prices a sample swap. Later runs reuse that environment.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/helixio:setup` | Set up or check the local environment |
+| `/helixio:price` | Price a swap, bond, FX forward or other supported trade |
+| `/helixio:curve` | Build the synthetic USD SOFR curve and show its calibration residuals |
+| `/helixio:risk` | Report NPV, DV01 and SOFR buckets for a book |
+| `/helixio:bloomberg` | Value a trade on authorized Bloomberg or internal API data |
+
+You can also ask in your own words. The `helixio-integration` skill handles the request.
+
+## Examples
+
+```
+/helixio:price Receive fixed 4% on a 5Y USD SOFR swap for USD 10 million
+/helixio:price 4.5% semiannual ACT/ACT.ICMA USD bond issued 2025-05-15 due 2035-05-15, face USD 1 million
+/helixio:risk Receive fixed 4% on a 5Y USD SOFR swap for USD 10 million; Buy EUR 1m forward at 1.11 USD per EUR on 2027-03-25
+```
+
+On the synthetic market of 2026-09-25, the swap has an NPV of USD -134,296.91 and a DV01 of USD -4,557.54 per basis point.
+
+Each report gives the terms, market source, valuation date, engine version and units. If a term is missing, Claude asks for it.
+
+## Requirements
+
+- Python 3.12 or later with its `venv` module, or [uv](https://docs.astral.sh/uv/)
+- Permission for Claude to run local commands
+- Access to PyPI or a mirror for the first setup
+
+| Host | Status |
+| --- | --- |
+| Claude Code on macOS (Apple silicon) | Tested with `helixio-ai` 0.3.0 and Helixio 0.2.0 |
+| Claude Code on Linux and Windows | Not tested yet |
+| Claude Cowork | Not tested yet. It must allow local commands and package downloads. Bloomberg will not work unless the commands run on the Terminal workstation. |
+| Claude Managed Agents | Not supported |
+
+## Where files go
+
+In Claude Code the environment is in the plugin's data folder. It survives plugin updates, and uninstalling the plugin deletes it by default. On other hosts setup uses `~/.local/share/helixio-plugin`, or `%LOCALAPPDATA%\helixio-plugin` on Windows.
+
+Setup does not write to your personal skills. To keep the Helixio skills after removing the plugin, run `/helixio:setup persistent`. This uses a separate environment in a folder you choose.
+
+## Market data
+
+See [CONNECTORS.md](CONNECTORS.md). Claude shows you the planned request and asks before it connects to a real source, and asks separately before downloading historical data.
+
+Synthetic values are for testing only. Verify results independently before relying on them.
