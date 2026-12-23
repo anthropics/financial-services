@@ -172,8 +172,11 @@ DEFERRED TAX ASSET (DTA) FOR NOL
 
 DTA - NOL Carryforward = Ending NOL Balance × Tax Rate
 ΔDTA = Current DTA - Prior DTA
-  (Increase in DTA = non-cash benefit on CF)
-  (Decrease in DTA = non-cash expense on CF)
+
+Income Tax Expense (IS) = Taxes Payable - ΔDTA
+  (Increase in DTA = deferred tax benefit: raises Net Income, no cash received)
+  (Decrease in DTA = deferred tax expense: lowers Net Income, no cash paid)
+  (CF reverses it with - ΔDTA, so cash changes only by Taxes Payable)
 ```
 
 ## Balance Sheet Structure
@@ -213,7 +216,7 @@ CASH FROM OPERATIONS (CFO)
   Net Income (LINK: IS)
   + D&A (LINK: DA schedule)
   + Stock-Based Compensation (SBC) (LINK: IS or Assumptions)
-  - ΔDTA (Deferred Tax Asset) (LINK: NOL schedule; increase in DTA = use of cash)
+  - ΔDTA (Deferred Tax Asset) (LINK: NOL schedule; reverses the non-cash deferred tax in Net Income)
   - ΔAR (LINK: WC)
   - ΔInventory (LINK: WC)
   + ΔAP (LINK: WC)
@@ -266,13 +269,14 @@ EBITDA
 (-) Interest Expense
 ────────────────
 EBT (Pre-Tax Income)
-(-) NOL Utilization (from NOL schedule, reduces taxable income)
-────────────────
-Taxable Income
-(-) Taxes (Taxable Income × Tax Rate)
+(-) Current Tax (Taxes Payable from NOL schedule)
+(+) Deferred Tax Benefit (ΔDTA from NOL schedule; negative when NOLs are used)
 ────────────────
 Net Income
   Net Income Margin %
+
+Taxable Income (EBT - NOL Utilized) is calculated in the NOL schedule.
+NOL Utilized reduces tax only; do not subtract it from Net Income.
 ```
 
 ## Check Formulas
@@ -282,6 +286,7 @@ BS Balance Check:       = Assets - Liabilities - Equity  (must = 0)
 Cash Tie-Out:           = BS Cash - CF Ending Cash       (must = 0)
 RE Roll-Forward:        = Prior RE + NI + SBC - Div - BS RE  (must = 0)
 DTA Tie-Out:            = NOL Schedule DTA - BS DTA      (must = 0)
+Tax Cash Tie-Out:       = (IS Tax Expense + ΔDTA) - Taxes Payable  (must = 0)
 Equity Raise Tie-Out:   = ΔCommon Stock/APIC (BS) - Equity Issuance (CFF)  (must = 0)
 Year 0 Equity Tie-Out:  = Equity Raised (Year 0) - Beginning Equity (Year 1)  (must = 0)
 Cash Monthly vs Annual: = Closing Cash (Monthly) - Closing Cash (Annual)  (must = 0)

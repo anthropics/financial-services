@@ -376,7 +376,8 @@ Enable iterative calculation in Excel: File → Options → Formulas → Enable 
 - NOL utilization ≤ 80% of EBT (post-2017 federal limitation)
 - NOL balance is non-negative (cannot utilize more than available)
 - NOL generated only when EBT < 0
-- Tax expense = 0 when taxable income ≤ 0
+- Taxes payable = 0 when taxable income ≤ 0
+- IS tax expense = taxes payable - ΔDTA (a loss creates a deferred tax benefit)
 
 **Section 7: Scenario Hierarchy**
 - Absolute metrics: Upside > Base > Downside (NI, EBITDA, FCF)
