@@ -1,6 +1,6 @@
 # Helixio
 
-Price swaps, bonds, options and credit, explain daily P&L and report portfolio risk in plain English. [Helixio](https://helixio.xyz), an open source fixed-income library, does the calculations on your machine.
+[Helixio](https://helixio.xyz) is an open-source (Apache 2.0) fixed-income pricing and risk library for AI agents. Use this plugin to price swaps, bonds, options and credit, explain daily P&L and report portfolio risk. All calculations run on your machine.
 
 The plugin uses synthetic data by default, so you can try it without a market data subscription or an API key. You can also value trades on your own Bloomberg Terminal or internal market data API.
 

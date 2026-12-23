@@ -113,7 +113,7 @@ Start with **financial-analysis** — it carries the shared modeling skills and 
 | **[claude-for-financial-advisors](./claude-for-financial-advisors)** | Advisor workflows: meeting prep and follow-up, compliance pre-check, prospect intake, rebalance review, alts and estate briefs, on live data from the advisor's CRM, portfolio, planning, and estate platforms. |
 | **[lseg](./plugins/partner-built/lseg)** *(partner)* | Bond RV, swap curves, FX carry, options vol, macro-rates monitoring on LSEG data. |
 | **[sp-global](./plugins/partner-built/spglobal)** *(partner)* | Tear sheets, earnings previews, funding digests on S&P Capital IQ. |
-| **[helixio](./plugins/partner-built/helixio)** *(partner)* | Swap, bond and FX forward pricing, SOFR curves and portfolio risk with the open source Helixio library. |
+| **[helixio](./plugins/partner-built/helixio)** *(partner)* | Open-source (Apache 2.0) fixed-income pricing and risk library for AI agents. Prices swaps, bonds, options and credit, explains daily P&L and reports portfolio risk. |
 
 ## MCP Integrations
 

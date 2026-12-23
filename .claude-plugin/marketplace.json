@@ -116,7 +116,7 @@
       "name": "helixio",
       "displayName": "Helixio",
       "source": "./plugins/partner-built/helixio",
-      "description": "Price swaps, bonds, options and credit, explain daily P&L and report portfolio risk in plain English. The open source Helixio library calculates every number, on synthetic data or your own Bloomberg or internal API data."
+      "description": "Helixio is an open-source (Apache 2.0) fixed-income pricing and risk library for AI agents. Price swaps, bonds, options and credit, explain daily P&L and report portfolio risk, on synthetic data or your own Bloomberg or internal API data."
     },
     {
       "name": "claude-for-msft-365-install",
