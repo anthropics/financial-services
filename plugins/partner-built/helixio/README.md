@@ -1,6 +1,6 @@
 # Helixio
 
-Price swaps, bonds and FX forwards, build a SOFR curve and report portfolio risk in plain English. [Helixio](https://helixio.xyz), an open source fixed-income library, does the calculations on your machine.
+Price swaps, bonds, options and credit, explain daily P&L and report portfolio risk in plain English. [Helixio](https://helixio.xyz), an open source fixed-income library, does the calculations on your machine.
 
 The plugin uses synthetic data by default, so you can try it without a market data subscription or an API key. You can also value trades on your own Bloomberg Terminal or internal market data API.
 

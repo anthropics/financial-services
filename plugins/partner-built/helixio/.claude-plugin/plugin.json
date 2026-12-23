@@ -1,7 +1,7 @@
 {
   "name": "helixio",
   "version": "0.1.0",
-  "description": "Price swaps, bonds and FX forwards, build curves and report portfolio risk with the open source Helixio library. Uses synthetic data by default, with optional Bloomberg Terminal or internal API data.",
+  "description": "Price swaps, bonds, options and credit, explain daily P&L and report portfolio risk in plain English. The open source Helixio library calculates every number, on synthetic data or your own Bloomberg or internal API data.",
   "author": {
     "name": "Helixio"
   },

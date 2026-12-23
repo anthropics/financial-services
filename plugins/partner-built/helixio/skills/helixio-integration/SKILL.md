@@ -1,6 +1,6 @@
 ---
 name: helixio-integration
-description: Set up Helixio and route fixed-income requests to it. Use to price or value interest rate swaps, bonds and FX forwards, build a SOFR curve, report DV01 or bucketed risk for a book, or value a trade on Bloomberg Terminal or internal API data with Helixio.
+description: Set up Helixio and route fixed-income requests to it. Use to price or value swaps, bonds, FX, options and credit, build a SOFR curve, report DV01 or bucketed risk for a book, explain daily P&L, run rate scenarios, or value a trade on Bloomberg Terminal or internal API data with Helixio.
 ---
 
 # Helixio integration
