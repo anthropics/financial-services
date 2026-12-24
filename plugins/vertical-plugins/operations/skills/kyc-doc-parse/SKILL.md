@@ -24,7 +24,7 @@ List every document received with type and an identifier:
 
 ## Step 2: Extract structured fields
 
-Produce one JSON record. Use `null` for any field not found — do not guess.
+Produce one JSON record. Use `null` for any field not found — do not guess. Do not infer nationality from residence, address or place of birth.
 
 ```json
 {
@@ -46,3 +46,7 @@ Produce one JSON record. Use `null` for any field not found — do not guess.
 ## Step 3: Flag obvious gaps
 
 Before handing to `kyc-rules`, note anything plainly missing or expired (ID past expiry, address proof older than 3 months, UBO chart absent for an entity). These are inventory gaps, not rules-engine outcomes.
+
+## Step 4: Check the documents against each other
+
+Compare every fact that appears in more than one document: names, dates of birth, ID numbers, ownership percentages, amounts and dates. List each clash as an integrity flag with both values and both documents, for example two people with the same ID number, an audit signed before the period it covers, or cash in the accounts that the bank statement does not show. Do not pick one value; pass both to `kyc-rules`.
