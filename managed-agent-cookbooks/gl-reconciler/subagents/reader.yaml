@@ -36,6 +36,11 @@ output_schema:
   type: object
   required: [asset_class, status, breaks]
   additionalProperties: false
+  allOf:
+    - if: { properties: { status: { const: clean } } }
+      then: { properties: { breaks: { maxItems: 0 } } }
+    - if: { properties: { status: { const: breaks_found } } }
+      then: { properties: { breaks: { minItems: 1 } } }
   properties:
     asset_class: { type: string, maxLength: 32, pattern: "^[A-Za-z0-9_-]+$" }
     status: { enum: [clean, breaks_found, error] }
