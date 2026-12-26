@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="520" viewBox="0 0 1400 520">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#1b2b40"/></linearGradient><style>.h{font:700 28px Arial;fill:#f8fafc}.t{font:700 19px Arial;fill:#f8fafc}.s{font:15px Arial;fill:#cbd5e1}.b{fill:#17283d;stroke:#60a5fa;stroke-width:2}.g{fill:#12372f;stroke:#34d399;stroke-width:2}.y{fill:#3b3020;stroke:#fbbf24;stroke-width:2}</style><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7dd3fc"/></marker></defs>
+<rect width="1400" height="520" rx="24" fill="url(#bg)"/><text x="55" y="60" class="h">Account authorization migration — state machine</text>
+<rect x="55" y="160" width="230" height="105" rx="16" class="b"/><text x="85" y="202" class="t">LEGACY_ONLY</text><text x="85" y="235" class="s">Classical policy</text>
+<rect x="380" y="160" width="230" height="105" rx="16" class="y"/><text x="410" y="202" class="t">PQ_PENDING</text><text x="410" y="235" class="s">Candidate registered</text>
+<rect x="705" y="160" width="230" height="105" rx="16" class="g"/><text x="735" y="202" class="t">PQ_ACTIVE</text><text x="735" y="235" class="s">PQ policy authoritative</text>
+<rect x="1030" y="160" width="300" height="105" rx="16" class="y"/><text x="1060" y="202" class="t">ROTATION_PENDING</text><text x="1060" y="235" class="s">Replacement awaiting finality</text>
+<path d="M285 212 H380 M610 212 H705 M935 212 H1030 M1180 265 V350 H820 V265" stroke="#7dd3fc" stroke-width="3" fill="none" marker-end="url(#m)"/>
+<text x="290" y="145" class="s">owner proof</text><text x="615" y="145" class="s">finalize + sequence check</text><text x="945" y="145" class="s">rotate under active policy</text>
+<rect x="430" y="360" width="420" height="90" rx="16" class="b"/><text x="460" y="397" class="t">RECOVERY_PENDING / FROZEN</text><text x="460" y="427" class="s">Separate, explicit recovery authority</text>
+<path d="M820 265 V315 H640 V360" stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#m)"/>
+<text x="55" y="485" class="s">Monotonic policy sequence · no silent legacy fallback · stale registrations rejected</text>
+</svg>

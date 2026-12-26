@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="650" viewBox="0 0 1400 650">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111827"/><stop offset="1" stop-color="#1f2937"/></linearGradient><style>.h{font:700 28px Arial;fill:#f9fafb}.t{font:700 20px Arial;fill:#f9fafb}.s{font:16px Arial;fill:#cbd5e1}.box{fill:#17283d;stroke:#64748b;stroke-width:2}.q{fill:#3b1d2b;stroke:#fb7185;stroke-width:2}</style></defs>
+<rect width="1400" height="650" rx="24" fill="url(#bg)"/><text x="55" y="62" class="h">Threat surface: a signature primitive is only one boundary</text>
+<rect x="55" y="115" width="280" height="165" rx="18" class="box"/><text x="80" y="155" class="t">Wallet / custody</text><text x="80" y="195" class="s">Seed &amp; imported keys</text><text x="80" y="225" class="s">Firmware / recovery</text><text x="80" y="255" class="s">Signing policy</text>
+<rect x="390" y="115" width="280" height="165" rx="18" class="box"/><text x="415" y="155" class="t">Transactions</text><text x="415" y="195" class="s">Typed signers</text><text x="415" y="225" class="s">Replay / downgrade</text><text x="415" y="255" class="s">Parser agreement</text>
+<rect x="725" y="115" width="280" height="165" rx="18" class="box"/><text x="750" y="155" class="t">Programs</text><text x="750" y="195" class="s">App signatures</text><text x="750" y="225" class="s">CPI semantics</text><text x="750" y="255" class="s">Compute DoS</text>
+<rect x="1060" y="115" width="280" height="165" rx="18" class="box"/><text x="1085" y="155" class="t">Consensus</text><text x="1085" y="195" class="s">Votes / certificates</text><text x="1085" y="225" class="s">Safety / liveness</text><text x="1085" y="255" class="s">Validator rollout</text>
+<path d="M335 195 H390 M670 195 H725 M1005 195 H1060" stroke="#38bdf8" stroke-width="4"/>
+<rect x="55" y="360" width="1285" height="205" rx="18" class="q"/><text x="85" y="405" class="t">Adversary capabilities</text>
+<text x="85" y="450" class="s">Classical attacker: observe · reorder · replay · malformed input · denial of service</text>
+<text x="85" y="490" class="s">Quantum-capable attacker: recover exposed elliptic-curve secrets · forge classical authorization</text>
+<text x="85" y="530" class="s">Operational attacker: compromise endpoints · HSMs · firmware · deployment pipelines · governance</text>
+</svg>

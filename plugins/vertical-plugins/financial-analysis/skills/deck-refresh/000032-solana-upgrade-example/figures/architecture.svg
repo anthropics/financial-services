@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#18263a"/></linearGradient><linearGradient id="a" x2="1"><stop stop-color="#3b82f6"/><stop offset="1" stop-color="#14b8a6"/></linearGradient><style>.h{font:700 28px Arial;fill:#f8fafc}.t{font:600 20px Arial;fill:#f8fafc}.s{font:16px Arial;fill:#cbd5e1}.b{fill:#17283d;stroke:#4b6b8c;stroke-width:2}.line{stroke:#7dd3fc;stroke-width:3;fill:none;marker-end:url(#m)}</style><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7dd3fc"/></marker></defs>
+<rect width="1400" height="760" rx="24" fill="url(#bg)"/><text x="60" y="65" class="h">Layered post-quantum transition architecture</text>
+<rect x="60" y="110" width="1280" height="105" rx="18" class="b"/><text x="90" y="150" class="t">Wallets · hardware signers · custodians</text><text x="90" y="183" class="s">Key generation · recovery · policy display · explicit scheme selection</text>
+<path d="M700 215 V260" class="line"/>
+<rect x="60" y="270" width="1280" height="125" rx="18" class="b"/><text x="90" y="312" class="t">Transaction authorization layer</text><text x="90" y="347" class="s">Canonical parser · typed signer registry · address binding · ML-DSA / future approved schemes</text><text x="90" y="375" class="s">No silent downgrade · chain-domain binding · deterministic resource admission</text>
+<path d="M700 395 V440" class="line"/>
+<rect x="60" y="450" width="395" height="170" rx="18" class="b"/><text x="85" y="492" class="t">Account policy</text><text x="85" y="530" class="s">PQ key registry</text><text x="85" y="560" class="s">Migration &amp; rotation</text><text x="85" y="590" class="s">Recovery state machine</text>
+<rect x="503" y="450" width="395" height="170" rx="18" class="b"/><text x="528" y="492" class="t">Program verification</text><text x="528" y="530" class="s">Native verifier interface</text><text x="528" y="560" class="s">Domain-separated app messages</text><text x="528" y="590" class="s">Deterministic compute metering</text>
+<rect x="945" y="450" width="395" height="170" rx="18" class="b"/><text x="970" y="492" class="t">Consensus</text><text x="970" y="530" class="s">PQ safety layer</text><text x="970" y="560" class="s">Hash-based consensus path</text><text x="970" y="590" class="s">Validator key lifecycle</text>
+<path d="M257 395 V425 H257 V450 M700 395 V450 M1142 395 V425 H1142 V450" class="line"/>
+<text x="60" y="690" class="s">Cross-cutting: feature activation · client parity · test vectors · fuzzing · telemetry · incident response</text>
+</svg>
