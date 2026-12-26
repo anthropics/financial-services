@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#1c2b40"/></linearGradient><style>.h{font:700 28px Arial;fill:#f8fafc}.t{font:700 19px Arial;fill:#f8fafc}.s{font:15px Arial;fill:#cbd5e1}.b{fill:#17283d;stroke:#5b7c9f;stroke-width:2}.ok{fill:#12372f;stroke:#34d399;stroke-width:2}.no{fill:#3d2028;stroke:#fb7185;stroke-width:2}</style><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7dd3fc"/></marker></defs>
+<rect width="1400" height="560" rx="24" fill="url(#bg)"/><text x="55" y="60" class="h">Typed signer verification — conceptual flow</text>
+<rect x="50" y="130" width="220" height="120" rx="16" class="b"/><text x="75" y="175" class="t">Transaction bytes</text><text x="75" y="210" class="s">Version + message</text>
+<rect x="335" y="130" width="220" height="120" rx="16" class="b"/><text x="360" y="175" class="t">Canonical parser</text><text x="360" y="210" class="s">Lengths · ordering</text>
+<rect x="620" y="130" width="220" height="120" rx="16" class="b"/><text x="645" y="175" class="t">Scheme registry</text><text x="645" y="210" class="s">ID · parameters</text>
+<rect x="905" y="130" width="220" height="120" rx="16" class="b"/><text x="930" y="175" class="t">Address binding</text><text x="930" y="210" class="s">Key commitment</text>
+<rect x="1190" y="130" width="160" height="120" rx="16" class="ok"/><text x="1210" y="175" class="t">Verify</text><text x="1210" y="210" class="s">Signature</text>
+<path d="M270 190 H335 M555 190 H620 M840 190 H905 M1125 190 H1190" stroke="#7dd3fc" stroke-width="3" fill="none" marker-end="url(#m)"/>
+<rect x="260" y="340" width="360" height="110" rx="16" class="no"/><text x="290" y="382" class="t">Reject before expensive work</text><text x="290" y="415" class="s">Unknown scheme · malformed length · disabled feature</text>
+<rect x="760" y="340" width="390" height="110" rx="16" class="ok"/><text x="790" y="382" class="t">Authorized signer set</text><text x="790" y="415" class="s">Runtime consumes signer privileges</text>
+<path d="M445 250 V340 M1270 250 V300 H955 V340" stroke="#7dd3fc" stroke-width="3" fill="none" marker-end="url(#m)"/>
+<text x="55" y="510" class="s">Every branch is deterministic; resource limits are checked before allocating or verifying large inputs.</text>
+</svg>

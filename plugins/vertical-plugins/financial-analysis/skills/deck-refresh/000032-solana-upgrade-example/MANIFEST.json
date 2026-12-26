@@ -1,0 +1,34 @@
+{
+  "title": "A Post-Quantum Transition Architecture for Solana",
+  "research_cutoff": "2026-12-26",
+  "status": "independent research draft; not an official SIMD",
+  "markdown_files": [
+    "01-threat-model.md",
+    "02-architecture.md",
+    "03-typed-signers.md",
+    "04-key-registration.md",
+    "05-legacy-migration.md",
+    "06-program-verification.md",
+    "07-consensus.md",
+    "08-wire-format.md",
+    "09-performance.md",
+    "10-wallets-custody.md",
+    "11-validator-rollout.md",
+    "12-testing.md",
+    "13-open-questions.md",
+    "14-deployment.md",
+    "README.md",
+    "REQUIREMENTS.md",
+    "SOUNDNESS.md",
+    "appendices/a-migration-state-machine.md",
+    "glossary.md",
+    "references.md",
+    "spec/typed-signer-v0.md"
+  ],
+  "illustrations": [
+    "figures/architecture.svg",
+    "figures/migration-state.svg",
+    "figures/threat-surface.svg",
+    "figures/typed-signer-flow.svg"
+  ]
+}
