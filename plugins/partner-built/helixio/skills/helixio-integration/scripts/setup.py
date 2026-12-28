@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-MINIMUM = (0, 3, 2)
+MINIMUM = (0, 3, 4)
 MINIMUM_TEXT = ".".join(map(str, MINIMUM))
 PACKAGE = f"helixio-ai>={MINIMUM_TEXT},<0.4"
 SCHEMA = 1

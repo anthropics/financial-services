@@ -4,7 +4,7 @@
     python3 scripts/test_helixio_plugin.py
 
 The fixture tests need no packages. To run the engine tests too, set HELIXIO_AI_PACKAGE to a
-requirement or wheel path for helixio-ai 0.3.2 or later. They install it into temporary folders.
+requirement or wheel path for helixio-ai 0.3.4 or later. They install it into temporary folders.
 No test opens a Bloomberg session or contacts a market data service.
 """
 import contextlib
@@ -211,14 +211,14 @@ class SetupFixtures(Temporary):
 
     def test_upgrade_to_bundled_bond_and_risk_defaults(self):
         self.go(Host(self.tmp), "--data-dir", self.tmp)
-        host = Host(self.tmp, version="0.3.1", after={"version": "0.3.2"})
+        host = Host(self.tmp, version="0.3.2", after={"version": "0.3.4"})
         code, result = self.go(host, "--data-dir", self.tmp)
-        self.assertEqual((code, result["action"], result["helixio_ai"]), (0, "upgraded", "0.3.2"))
-        self.assertIn("helixio-ai>=0.3.2,<0.4", next(c for c in host.commands if "install" in c))
-        personal = Host(self.tmp, version="0.3.1")
+        self.assertEqual((code, result["action"], result["helixio_ai"]), (0, "upgraded", "0.3.4"))
+        self.assertIn("helixio-ai>=0.3.4,<0.4", next(c for c in host.commands if "install" in c))
+        personal = Host(self.tmp, version="0.3.2")
         code, result = self.go(personal, "--python", self.tmp / "personal/bin/python")
         self.assertEqual((code, personal.count("install")), (1, 0))
-        self.assertIn("older than 0.3.2", result["reason"])
+        self.assertIn("older than 0.3.4", result["reason"])
 
     def test_blocked_states(self):
         self.go(Host(self.tmp), "--data-dir", self.tmp)
