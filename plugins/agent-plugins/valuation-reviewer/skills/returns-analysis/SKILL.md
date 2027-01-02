@@ -23,7 +23,7 @@ Ask for (or extract from prior analysis):
 - Senior debt (x EBITDA, rate, amortization)
 - Subordinated debt / mezzanine (if any)
 - Total leverage at entry (x EBITDA)
-- Equity contribution
+- Equity contributions (entry and follow-ons) and interim distributions, with dates
 
 **Operating Assumptions:**
 - Revenue growth rate (annual)
@@ -44,11 +44,13 @@ Calculate:
 | Metric | Value |
 |--------|-------|
 | Entry EV | |
-| Equity invested | |
+| Total equity contributions | |
+| Interim distributions | |
 | Exit EBITDA | |
 | Exit EV | |
 | Net debt at exit | |
 | Exit equity value | |
+| Exit proceeds to investor | |
 | **MOIC** | |
 | **IRR** | |
 | Cash-on-cash | |
@@ -56,7 +58,8 @@ Calculate:
 Show the returns waterfall:
 - EBITDA growth contribution
 - Multiple expansion/contraction contribution
-- Debt paydown contribution
+- Change in net debt, including recap borrowing
+- Interim distributions and any follow-on contributions
 - Fee/expense drag
 
 ### Step 3: Sensitivity Tables
@@ -103,17 +106,19 @@ Build 3 scenarios:
 
 ## Key Formulas
 
-- **MOIC** = Exit Equity Value / Equity Invested
-- **IRR** = solve for r: Equity Invested × (1 + r)^n = Exit Equity Value (adjust for interim cash flows)
-- **Returns attribution**:
+- **MOIC** at full exit = (Exit Proceeds + Interim Distributions) / Total Equity Contributions (positive amounts)
+- **IRR**: use the same investor cash flows (negative contributions, positive proceeds). Use IRR for equal intervals including zero-flow periods, or XIRR with actual dates for irregular flows.
+- **Returns attribution** (single owner, Equity = total contributions, entry net debt after financing):
   - Growth: (Exit EBITDA - Entry EBITDA) × Exit Multiple / Equity
   - Multiple: (Exit Multiple - Entry Multiple) × Entry EBITDA / Equity
-  - Leverage: Debt paydown over hold period / Equity
+  - Leverage: (Entry Net Debt - Exit Net Debt) / Equity
+  - Add (Interim Distributions - Follow-on Contributions) / Equity and deduct any fee drag not already reflected in the bridge. Check that the contributions to return sum to MOIC minus one.
 
 ## Important Notes
 
 - Always show returns both gross and net of fees/carry where applicable
 - Management rollover and co-invest change the equity check — ask if relevant
-- Dividend recaps or interim distributions affect IRR significantly — include if planned
+- Use one investor and fee basis per calculation. Count each distribution once and reflect any recap debt or cash reduction in exit equity. Report MOIC as n.m. if contributions are zero.
+- Example: annual flows of -100, +30, +88 give 1.18x MOIC and 10% IRR. Deferring the 30 to exit leaves MOIC unchanged but lowers IRR to 8.63%.
 - Don't forget transaction costs (typically 2-4% of EV) — they reduce Day 1 equity value
 - Tax considerations (asset vs. stock deal, 338(h)(10) election) can materially affect after-tax returns
