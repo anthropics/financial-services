@@ -339,7 +339,11 @@ vs Trading Comps Multiple = 11.0x
 Implied EV (Precedent) = $450M × 13.0x = $5,850M
 Implied EV (Trading) = $450M × 11.0x = $4,950M
 
-Implied Control Premium = $5,850M / $4,950M - 1 = 18%
+EV uplift vs. trading comps = $5,850M / $4,950M - 1 = 18.2%
+
+With $1,000M net debt, no other claims and 100M shares:
+Implied offer per share = ($5,850M - $1,000M) / 100M = $48.50
+If the unaffected price is $39.50, implied control premium = $48.50 / $39.50 - 1 = 22.8%
 ```
 
 ### Adjustments to Transaction Multiples
