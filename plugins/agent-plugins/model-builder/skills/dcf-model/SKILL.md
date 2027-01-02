@@ -416,11 +416,11 @@ The consolidation column approach centralizes logic and makes the model easier t
 `=INDEX([Bear FY1 growth]:[Bull FY1 growth], 1, $B$6)`
 
 **Step 2 - Revenue projection references the consolidation column:**
-`Revenue Year 1: =D29*(1+$E$10)`
+`Revenue Year 1: =E29*(1+F$10)`
 
 Where:
-- D29 = Prior year revenue
-- $E$10 = Consolidation column cell for FY1 growth (contains INDEX formula)
+- E29 = Prior year revenue
+- F$10 = Consolidation column cell for FY1 growth (contains INDEX formula)
 - $B$6 = Case selector (1=Bear, 2=Base, 3=Bull)
 
 **This approach is cleaner than embedding IF statements in every projection formula** and makes it much easier to audit which scenario assumptions are being used.
@@ -432,10 +432,10 @@ Where:
 **Consolidation column approach:**
 ```csv
 Item,Formula,Reference
-D&A,=E29*$E$21,$E$21 = consolidation column for D&A %
-CapEx,=E29*$E$22,$E$22 = consolidation column for CapEx %
-Δ NWC,=(E29-D29)*$E$23,$E$23 = consolidation column for NWC %
-Unlevered FCF,=E57+E58-E60-E62,E57=NOPAT E58=D&A E60=CapEx E62=Δ NWC
+D&A,=F29*F$21,F$21 = consolidation column for D&A %
+CapEx,=F29*F$22,F$22 = consolidation column for CapEx %
+Δ NWC,=(F29-E29)*F$23,F$23 = consolidation column for NWC %
+Unlevered FCF,=F57+F58-F60-F62,F57=NOPAT F58=D&A F60=CapEx F62=Δ NWC
 ```
 
 **Each consolidation column cell contains an INDEX formula** that pulls from the appropriate scenario block based on case selector. This keeps projection formulas clean and auditable.
@@ -642,8 +642,8 @@ B105: =B88/(1+(E48-0.07))      // Doesn't recalculate full DCF
 
 **Symptom:**
 The FCF section references wrong assumption rows:
-`D&A:  =E29*$E$34    // Should be $E$21, but referencing wrong row`
-`CapEx: =E29*$E$41   // Should be $E$22, but row shifted`
+`D&A:  =F29*F$34    // Should be F$21, but referencing wrong row`
+`CapEx: =F29*F$41   // Should be F$22, but row shifted`
 
 **Why this happens:**
 1. Formulas written first
@@ -704,7 +704,7 @@ This vertical layout makes it hard to see the progression across years within ea
 ### WRONG: Operating Expenses Based on Gross Profit
 
 **Don't do this:**
-`S&M: =E33*0.15    // E33 = Gross Profit (WRONG)`
+`S&M: =F32*F$12    // F32 = Gross Profit (WRONG)`
 
 **Why it's wrong:**
 - Operating expenses scale with revenue, not gross profit
@@ -712,7 +712,7 @@ This vertical layout makes it hard to see the progression across years within ea
 - Not how businesses actually operate
 
 **Instead:**
-`S&M: =E29*0.15    // E29 = Revenue (CORRECT)`
+`S&M: =F29*F$12    // F29 = Revenue (CORRECT)`
 
 ### TOP 5 ERRORS SUMMARY
 
@@ -931,37 +931,37 @@ Net Debt ($M),XXX [or Net Cash if negative]
 
 **Section 3: DCF Scenario Assumptions**
 
-Create separate assumption blocks for each scenario (Bear, Base, Bull) with DCF-specific assumptions (Revenue Growth %, EBIT Margin %, Tax Rate %, D&A % of Revenue, CapEx % of Revenue, NWC Change % of ΔRev, Terminal Growth Rate, WACC) laid out horizontally across projection years. Each block must include section header, column header row showing the projection years (FY1, FY2, etc.), and data rows. See `<correct_patterns>` section "Correct Assumption Table Structure" for the exact layout.
+Create separate assumption blocks for each scenario (Bear, Base, Bull) with DCF-specific assumptions (Revenue Growth %, Gross Margin % and OpEx ratios for the bottom-up build below, Tax Rate %, D&A % of Revenue, CapEx % of Revenue, NWC Change % of ΔRev, Terminal Growth Rate, WACC) laid out horizontally across projection years. Each block must include section header, column header row showing the projection years (FY1, FY2, etc.), and data rows. See `<correct_patterns>` section "Correct Assumption Table Structure" for the exact layout.
 
 **Section 4: Historical & Projected Financials**
 
-**Reference a consolidation column (e.g., "Selected Case") that pulls from scenario blocks**, not scattered IF formulas in every projection row.
+In this bottom-up example, E is the last actual year. Put the scenario blocks outside the ranges below. F:H each have a selected-case column of inputs for that year, linked to the scenario blocks. Rows 10–14 hold revenue growth, gross margin, S&M %, R&D % and G&A %. Rows 21–24 hold D&A %, CapEx %, ΔNWC / ΔRevenue and tax rate. EBIT margin is an output. Enter expenses and CapEx as positive amounts to subtract. A working capital release is negative.
+
+Place the income statement header in A28 and the cash flow header in A56, counting blank rows as shown. Copy F across, locking only the input row numbers.
 
 ```csv
 Income Statement ($M),2020A,2021A,2022A,2023A,2024E,2025E,2026E
-Revenue,XXX,XXX,XXX,XXX,[=E29*(1+$E$10)],[=F29*(1+$E$11)],[=G29*(1+$E$12)]
-  % growth,XX%,XX%,XX%,XX%,[=E29/D29-1],[=F29/E29-1],[=G29/F29-1]
-,,,,,,
-Gross Profit,XXX,XXX,XXX,XXX,[=E29*E33],[=F29*F33],[=G29*G33]
-  % margin,XX%,XX%,XX%,XX%,[=E33/E29],[=F33/F29],[=G33/G29]
-,,,,,,
+Revenue,XXX,XXX,XXX,XXX,[=E29*(1+F$10)],[=F29*(1+G$10)],[=G29*(1+H$10)]
+  % growth,XX%,XX%,XX%,XX%,"[=IF(E29=0,""n.m."",F29/E29-1)]","[=IF(F29=0,""n.m."",G29/F29-1)]","[=IF(G29=0,""n.m."",H29/G29-1)]"
+,,,,,,,
+Gross Profit,XXX,XXX,XXX,XXX,[=F29*F$11],[=G29*G$11],[=H29*H$11]
+  % margin,XX%,XX%,XX%,XX%,"[=IF(F29=0,""n.m."",F32/F29)]","[=IF(G29=0,""n.m."",G32/G29)]","[=IF(H29=0,""n.m."",H32/H29)]"
+,,,,,,,
 Operating Expenses:,,,,,,,
-  S&M,XXX,XXX,XXX,XXX,[=E29*0.15],[=F29*0.14],[=G29*0.13]
-  R&D,XXX,XXX,XXX,XXX,[=E29*0.12],[=F29*0.11],[=G29*0.10]
-  G&A,XXX,XXX,XXX,XXX,[=E29*0.08],[=F29*0.07],[=G29*0.07]
-  Total OpEx,XXX,XXX,XXX,XXX,[=E36+E37+E38],[=F36+F37+F38],[=G36+G37+G38]
-,,,,,,
-EBIT,XXX,XXX,XXX,XXX,[=E33-E39],[=F33-F39],[=G33-G39]
-  % margin,XX%,XX%,XX%,XX%,[=E41/E29],[=F41/F29],[=G41/G29]
-,,,,,,
-Taxes,(XX),(XX),(XX),(XX),[=E41*$E$24],[=F41*$E$24],[=G41*$E$24]
-  Tax rate,XX%,XX%,XX%,XX%,[=E43/E41],[=F43/F41],[=G43/G41]
-,,,,,,
-NOPAT,XXX,XXX,XXX,XXX,[=E41-E43],[=F41-F43],[=G41-G43]
+  S&M,XXX,XXX,XXX,XXX,[=F29*F$12],[=G29*G$12],[=H29*H$12]
+  R&D,XXX,XXX,XXX,XXX,[=F29*F$13],[=G29*G$13],[=H29*H$13]
+  G&A,XXX,XXX,XXX,XXX,[=F29*F$14],[=G29*G$14],[=H29*H$14]
+  Total OpEx,XXX,XXX,XXX,XXX,[=F36+F37+F38],[=G36+G37+G38],[=H36+H37+H38]
+,,,,,,,
+EBIT,XXX,XXX,XXX,XXX,[=F32-F39],[=G32-G39],[=H32-H39]
+  % margin,XX%,XX%,XX%,XX%,"[=IF(F29=0,""n.m."",F41/F29)]","[=IF(G29=0,""n.m."",G41/G29)]","[=IF(H29=0,""n.m."",H41/H29)]"
+Taxes,(XX),(XX),(XX),(XX),[=F41*F$24],[=G41*G$24],[=H41*H$24]
+  Tax rate,XX%,XX%,XX%,XX%,"[=IF(F41=0,""n.m."",F43/F41)]","[=IF(G41=0,""n.m."",G43/G41)]","[=IF(H41=0,""n.m."",H43/H41)]"
+NOPAT,XXX,XXX,XXX,XXX,[=F41-F43],[=G41-G43],[=H41-H43]
 ```
 
 **Key Formula Pattern**:
-- Revenue growth: `=E29*(1+$E$10)` where $E$10 is consolidation column for Year 1 growth
+- Revenue in F29: `=E29*(1+F$10)` uses prior revenue and the selected FY1 growth rate. G29 uses F29 and G$10.
 - NOT: `=E29*(1+IF($B$6=1,$B$10,IF($B$6=2,$C$10,$D$10)))`
 
 This approach is cleaner, easier to audit, and prevents formula errors by centralizing the scenario logic.
@@ -972,23 +972,22 @@ This approach is cleaner, easier to audit, and prevents formula errors by centra
 
 ```csv
 Cash Flow ($M),2020A,2021A,2022A,2023A,2024E,2025E,2026E
-NOPAT,XXX,XXX,XXX,XXX,[=E45],[=F45],[=G45]
-(+) D&A,XXX,XXX,XXX,XXX,[=E29*$E$21],[=F29*$E$21],[=G29*$E$21]
-    % of Rev,XX%,XX%,XX%,XX%,[=E58/E29],[=F58/F29],[=G58/G29]
-(-) CapEx,(XX),(XX),(XX),(XX),[=E29*$E$22],[=F29*$E$22],[=G29*$E$22]
-    % of Rev,XX%,XX%,XX%,XX%,[=E60/E29],[=F60/F29],[=G60/G29]
-(-) Δ NWC,(XX),(XX),(XX),(XX),[=(E29-D29)*$E$23],[=(F29-E29)*$E$23],[=(G29-F29)*$E$23]
-    % of Δ Rev,XX%,XX%,XX%,XX%,[=E62/(E29-D29)],[=F62/(F29-E29)],[=G62/(G29-F29)]
-,,,,,,
-Unlevered FCF,XXX,XXX,XXX,XXX,[=E57+E58-E60-E62],[=F57+F58-F60-F62],[=G57+G58-G60-G62]
+NOPAT,XXX,XXX,XXX,XXX,[=F45],[=G45],[=H45]
+(+) D&A,XXX,XXX,XXX,XXX,[=F29*F$21],[=G29*G$21],[=H29*H$21]
+    % of Rev,XX%,XX%,XX%,XX%,"[=IF(F29=0,""n.m."",F58/F29)]","[=IF(G29=0,""n.m."",G58/G29)]","[=IF(H29=0,""n.m."",H58/H29)]"
+(-) CapEx,(XX),(XX),(XX),(XX),[=F29*F$22],[=G29*G$22],[=H29*H$22]
+    % of Rev,XX%,XX%,XX%,XX%,"[=IF(F29=0,""n.m."",F60/F29)]","[=IF(G29=0,""n.m."",G60/G29)]","[=IF(H29=0,""n.m."",H60/H29)]"
+(-) Δ NWC,(XX),(XX),(XX),(XX),[=(F29-E29)*F$23],[=(G29-F29)*G$23],[=(H29-G29)*H$23]
+    % of Δ Rev,XX%,XX%,XX%,XX%,"[=IF(F29=E29,""n.m."",F62/(F29-E29))]","[=IF(G29=F29,""n.m."",G62/(G29-F29))]","[=IF(H29=G29,""n.m."",H62/(H29-G29))]"
+,,,,,,,
+Unlevered FCF,XXX,XXX,XXX,XXX,[=F57+F58-F60-F62],[=G57+G58-G60-G62],[=H57+H58-H60-H62]
 ```
 
 **Row reference examples** (based on layout planning):
-- $E$21 = D&A % assumption (consolidation column, row 21)
-- $E$22 = CapEx % assumption (consolidation column, row 22)
-- $E$23 = NWC % assumption (consolidation column, row 23)
-- E29 = Revenue for year (row 29)
-- E45 = NOPAT for year (row 45)
+- F$21, F$22 and F$23 = FY1 D&A, CapEx and working capital assumptions
+- E29 and F29 = last actual and first forecast revenue
+- F45 = FY1 NOPAT, linked to F57 for the FCF build
+- F65 = FY1 unlevered FCF. Extend through the final forecast year before discounting.
 
 **Before writing formulas**: Confirm these row numbers match the actual layout. Test one column, then copy across.
 
@@ -1123,7 +1122,7 @@ WACC = (Cost of Equity × Equity Weight) + (After-tax Cost of Debt × Debt Weigh
 `=INDEX(B10:D10, 1, $B$6)` where `B10:D10` = Bear/Base/Bull values, `1` = row offset, `$B$6` = case selector cell (1, 2, or 3)
 
 **Then reference the consolidation column** in all projections:
-`Revenue Year 1: =D29*(1+$E$10)` where $E$10 is the consolidation column value for Year 1 growth.
+`Revenue Year 1: =E29*(1+F$10)` where F$10 is the consolidation column value for Year 1 growth.
 
 This approach centralizes scenario logic, making the model easier to audit and maintain.
 
