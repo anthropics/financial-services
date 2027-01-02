@@ -13,7 +13,7 @@ Cash Flow:            ΔCash = CFO + CFI + CFF
 Cash Tie-Out:         Ending Cash (CF) = Cash (BS Asset)
 Cash Monthly/Annual:  Closing Cash (Monthly) = Closing Cash (Annual)
 Retained Earnings:    Prior RE + Net Income - Dividends = Ending RE
-Equity Raise:         ΔCommon Stock/APIC (BS) = Equity Issuance (CFF)
+Equity Raise:         Cash issuance proceeds from equity schedule → CFF
 Year 0 Equity:        Equity Raised (Year 0) = Beginning Equity (Year 1)
 ```
 
@@ -123,14 +123,20 @@ Interest Expense = Avg Debt Balance × Interest Rate
   (Use beginning balance to avoid circularity, or iterate if circular refs enabled)
 ```
 
-## Retained Earnings Formula
+## Equity Roll-Forward
+
+Assume expensed, equity-settled SBC. Net income already includes the expense.
+Split cash proceeds between common stock (par) and additional paid-in capital (APIC).
+Track other signed changes in these accounts separately from SBC and cash issuance.
 
 ```
 Beginning Retained Earnings
 + Net Income (from IS)
-+ Stock-Based Compensation (SBC) (from IS)
 - Dividends
 = Ending Retained Earnings
+
+Ending APIC = Prior APIC + Equity-settled SBC + Cash issuance above par + Other APIC movements
+Ending Common Stock = Prior Common Stock + Par issued for cash + Other common stock movements
 ```
 
 ## NOL (Net Operating Loss) Schedule Formulas
@@ -155,7 +161,7 @@ NOL UTILIZATION CALCULATION
 Pre-Tax Income (EBT)
   If EBT > 0:
     NOL Available = Beginning NOL Balance
-    Utilization Limit = EBT × 80%  (post-2017 federal limit)
+    Utilization Limit = EBT × 80%  (simplified model assumption)
     NOL Utilized = MIN(NOL Available, Utilization Limit)
     Taxable Income = EBT - NOL Utilized
   If EBT ≤ 0:
@@ -200,6 +206,7 @@ LIABILITIES
 
 EQUITY
   Common Stock
+  Additional Paid-In Capital (APIC)
   Retained Earnings (from RE schedule)
   Total Equity
 
@@ -212,7 +219,7 @@ CHECK: Assets - Liabilities - Equity = 0
 CASH FROM OPERATIONS (CFO)
   Net Income (LINK: IS)
   + D&A (LINK: DA schedule)
-  + Stock-Based Compensation (SBC) (LINK: IS or Assumptions)
+  + Non-cash SBC expensed in net income (LINK: IS)
   - ΔDTA (Deferred Tax Asset) (LINK: NOL schedule; increase in DTA = use of cash)
   - ΔAR (LINK: WC)
   - ΔInventory (LINK: WC)
@@ -226,7 +233,7 @@ CASH FROM INVESTING (CFI)
 CASH FROM FINANCING (CFF)
   + Debt Issuance (LINK: Debt)
   - Debt Repayment (LINK: Debt)
-  + Equity Issuance (LINK: BS Common Stock/APIC)
+  + Cash issuance proceeds (LINK: equity schedule)
   - Dividends (LINK: RE schedule)
   = CFF
 
@@ -280,12 +287,12 @@ Net Income
 ```
 BS Balance Check:       = Assets - Liabilities - Equity  (must = 0)
 Cash Tie-Out:           = BS Cash - CF Ending Cash       (must = 0)
-RE Roll-Forward:        = Prior RE + NI + SBC - Div - BS RE  (must = 0)
+RE Roll-Forward:        = Prior RE + NI - Div - BS RE  (must = 0)
 DTA Tie-Out:            = NOL Schedule DTA - BS DTA      (must = 0)
-Equity Raise Tie-Out:   = ΔCommon Stock/APIC (BS) - Equity Issuance (CFF)  (must = 0)
+Equity Raise Tie-Out:   = Δ(Common Stock + APIC) - Equity-settled SBC - Other movements - Cash issuance (CFF)  (must = 0)
 Year 0 Equity Tie-Out:  = Equity Raised (Year 0) - Beginning Equity (Year 1)  (must = 0)
 Cash Monthly vs Annual: = Closing Cash (Monthly) - Closing Cash (Annual)  (must = 0)
-NOL Utilization Cap:    = NOL Utilized ≤ EBT × 80%       (must be TRUE for post-2017)
+NOL Utilization Cap:    =AND(NOL_Used>=0,NOL_Used<=MIN(Beginning_NOL,MAX(0,EBT)*80%))  (must be TRUE)
 NOL Non-Negative:       = Ending NOL Balance ≥ 0         (must be TRUE)
 NOL Starting Balance:   = Beginning NOL (Year 1) = 0     (must be TRUE for new business)
 NOL Accumulation:       = NOL increases only when EBT < 0 (losses generate NOL)

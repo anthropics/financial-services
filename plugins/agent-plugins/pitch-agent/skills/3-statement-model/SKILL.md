@@ -265,7 +265,7 @@ Perform these validation checks on each sheet after populating the template:
 - Non-cash add-backs (D&A, SBC, etc.) tie to their source schedules/statements
 - Working capital changes have correct signs (increase in asset = use of cash = negative)
 - CapEx ties to PP&E schedule or fixed asset roll-forward
-- Financing activities tie to changes in debt and equity accounts on BS
+- Reconcile financing cash flows to BS debt and equity changes after removing non-cash movements
 - Ending Cash matches Balance Sheet Cash
 - Beginning Cash equals prior period Ending Cash
 
@@ -284,7 +284,7 @@ After validating individual sheets, confirm the three statements are properly in
 | Balance Sheet Balance | Assets - Liabilities - Equity | = 0 |
 | Cash Tie-Out | CF Ending Cash - BS Cash | = 0 |
 | Net Income Link | IS Net Income - CF Starting Net Income | = 0 |
-| Retained Earnings | Prior RE + NI - Dividends - BS Ending RE | = 0 (adjust for SBC/other items as needed) |
+| Retained Earnings | Prior RE + NI - Dividends - BS Ending RE | = 0 (SBC is already expensed in NI) |
 
 ### Step 6: Final Review
 
@@ -309,15 +309,15 @@ See [references/formulas.md](references/formulas.md) for all formula details.
 | Cash Tie-Out | CF Ending Cash - BS Cash | = 0 |
 | Cash Monthly vs Annual | Closing Cash (Monthly) - Closing Cash (Annual) | = 0 |
 | Net Income Link | IS Net Income - CF Starting Net Income | = 0 |
-| Retained Earnings | Prior RE + NI + SBC - Dividends - BS Ending RE | = 0 |
-| Equity Financing | ΔCommon Stock/APIC (BS) - Equity Issuance (CFF) | = 0 |
+| Retained Earnings | Prior RE + NI - Dividends - BS Ending RE | = 0 |
+| Equity Financing | Δ(Common Stock + APIC) - Equity-settled SBC - Other movements - Cash issuance (CFF) | = 0 |
 | Year 0 Equity | Equity Raised (Year 0) - Beginning Equity Capital (Year 1) | = 0 |
 
 ### Sign Convention Reference
 
 | Statement | Item | Sign Convention |
 |-----------|------|-----------------|
-| CFO | D&A, SBC | Positive (add-back) |
+| CFO | D&A, non-cash SBC expensed | Positive (add-back) |
 | CFO | ΔAR (increase) | Negative (use of cash) |
 | CFO | ΔAP (increase) | Positive (source of cash) |
 | CFI | CapEx | Negative |
@@ -347,12 +347,12 @@ Enable iterative calculation in Excel: File → Options → Formulas → Enable 
 - Cash Monthly vs Annual: Closing Cash (Monthly) = Closing Cash (Annual)
 - NI ties to IS (CF Net Income = IS Net Income)
 - D&A ties to schedule
-- SBC ties to IS
+- Add back only non-cash SBC expensed in net income
 - ΔAR, ΔInventory, ΔAP tie to WC schedule
 - CapEx ties to DA schedule
 
 **Section 4: Retained Earnings**
-- RE roll-forward check: Prior RE + NI + SBC - Dividends = Ending RE
+- RE roll-forward check: Prior RE + NI - Dividends = Ending RE
 - Show component breakdown for debugging
 
 **Section 5: Working Capital**
@@ -364,16 +364,16 @@ Enable iterative calculation in Excel: File → Options → Formulas → Enable 
 - Interest calculation ties to IS
 
 **Section 6b: Equity Financing**
-- Equity issuance proceeds tie to BS Common Stock/APIC increase
-- Cash increase from equity = Equity account increase (must balance)
-- Equity Raise Tie-Out: ΔCommon Stock/APIC (BS) = Equity Issuance (CFF) (must = 0)
+- Credit equity-settled SBC to APIC. Only cash proceeds from issuance enter the equity issuance line in CFF.
+- Reconcile other signed changes in common stock and APIC separately, excluding SBC and cash issuance.
+- Equity Raise Tie-Out: Δ(Common Stock + APIC) - Equity-settled SBC - Other movements - Cash issuance (CFF) = 0
 - Year 0 Equity Tie-Out: Equity Raised (Year 0) = Beginning Equity Capital (Year 1)
 
 **Section 6c: NOL Schedule**
 - Beginning NOL (Year 1 / Formation) = 0 (new business starts with zero NOL)
 - NOL increases only when EBT < 0 (losses must be realized to generate NOL)
 - DTA ties to BS (NOL Schedule DTA = BS Deferred Tax Asset)
-- NOL utilization ≤ 80% of EBT (post-2017 federal limitation)
+- 0 ≤ NOL Utilized ≤ MIN(Beginning NOL Balance, MAX(0, EBT) × 80%) (simplified model)
 - NOL balance is non-negative (cannot utilize more than available)
 - NOL generated only when EBT < 0
 - Tax expense = 0 when taxable income ≤ 0
