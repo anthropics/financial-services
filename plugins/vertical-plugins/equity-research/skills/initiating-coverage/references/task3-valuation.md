@@ -426,6 +426,9 @@ Target Company LTM EBITDA = $500M
 Precedent Median EV/EBITDA (LTM) = 15.8x
 
 Implied EV (Precedent) = $500M × 15.8x = $7,900M
+Less the same net debt as in Step 3: $450M
+Implied equity value = $7,900M - $450M = $7,450M
+Implied price/share = $7,450M / 100M = $74.50
 
 Note: Precedent multiples typically 10-20% higher than trading comps
 due to control premium and synergies.
@@ -436,14 +439,14 @@ due to control premium and synergies.
 #### A. Create Valuation Summary Table
 
 ```
-VALUATION SUMMARY
+VALUATION SUMMARY (using the displayed per-share inputs)
 
 Method                  Low     Base    High    Weight  Weighted Value
 DCF Analysis            $42     $46     $51     50%     $23.00
 Trading Comps (NTM)     $64     $71     $78     40%     $28.40
-Precedent Trans.        $70     $79     $88     10%     $7.90
+Precedent Trans.        $70     $74.50  $88     10%     $7.45
                                                         -------
-Weighted Average Target                         100%    $59.30
+Weighted Average Target                         100%    $58.85
 
 Rounded Price Target: $59.00
 
@@ -500,7 +503,7 @@ Bear Case   20%         18%      28%       $38      11.5x     $42
 Base Case   60%         25%      32%       $46      13.8x     $59
 Bull Case   20%         32%      36%       $58      16.0x     $82
 
-Expected Value (probability-weighted): $59
+Expected Value (probability-weighted): 20% × $42 + 60% × $59 + 20% × $82 = $60.20
 ```
 
 ### Step 6: Final Price Target & Recommendation
